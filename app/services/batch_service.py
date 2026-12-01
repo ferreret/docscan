@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import platform
+from collections.abc import Sequence
 from getpass import getuser
 from pathlib import Path
 from typing import Any
@@ -24,7 +25,7 @@ from app.models.image_config import ImageConfig
 from app.models.page import Page
 from app.db.repositories.batch_repo import BatchRepository
 from app.db.repositories.page_repo import PageRepository
-from app.services.image_lib import ImageLib
+from app.services.image_lib import FALLBACK_DPI, Dpi, ImageLib, write_image
 
 log = logging.getLogger(__name__)
 
@@ -130,6 +131,7 @@ class BatchService:
         images: list[np.ndarray],
         output_format: str = "tiff",
         image_config: ImageConfig | None = None,
+        dpis: Sequence[Dpi | None] | None = None,
     ) -> list[Page]:
         """Añade imágenes como páginas al lote.
 
@@ -141,10 +143,16 @@ class BatchService:
             output_format: Formato de salida ('tiff', 'png', 'jpg').
             image_config: Configuración avanzada de imagen (tiene
                 prioridad sobre output_format si se proporciona).
+            dpis: DPI de cada imagen, que se guardan con la página; None si
+                no se conocen.
 
         Returns:
             Lista de páginas creadas.
         """
+        if dpis is None:
+            dpis = [None] * len(images)
+        elif len(dpis) != len(images):
+            raise ValueError(f"Hay {len(images)} imágenes y {len(dpis)} DPI")
         batch = self._batch_repo.get_by_id(batch_id)
         if batch is None:
             raise ValueError(f"Lote {batch_id} no encontrado")
@@ -166,7 +174,7 @@ class BatchService:
         if ext == ".jpeg":
             ext = ".jpg"
 
-        for i, img in enumerate(images):
+        for i, (img, dpi) in enumerate(zip(images, dpis, strict=True)):
             page_index = first_index + i
             filepath = batch_dir / f"page_{page_index:04d}{ext}"
             # Reordenar cambia índices pero no nombres de fichero: nunca se
@@ -177,9 +185,9 @@ class BatchService:
                 suffix += 1
 
             if image_config:
-                self._save_with_config(img, filepath, image_config)
+                self._save_with_config(img, filepath, image_config, dpi)
             else:
-                cv2.imwrite(str(filepath), img)
+                write_image(img, filepath, dpi)
 
             page = Page(
                 batch_id=batch_id,
@@ -205,8 +213,9 @@ class BatchService:
         image: np.ndarray,
         filepath: Path,
         config: ImageConfig,
+        dpi: Dpi | None,
     ) -> None:
-        """Guarda imagen aplicando ImageConfig (color, calidad, DPI)."""
+        """Guarda imagen aplicando ImageConfig (color, calidad) con sus DPI."""
         # Conversión de modo de color
         if config.color_mode == "grayscale":
             image = ImageLib.to_grayscale(image)
@@ -219,7 +228,7 @@ class BatchService:
             quality=config.jpeg_quality,
             compression=config.tiff_compression,
             png_level=config.png_compression,
-            dpi=300,
+            dpi=dpi or FALLBACK_DPI,
         )
 
     def get_page_image(self, page: Page) -> np.ndarray | None:

@@ -23,8 +23,12 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 >   y negro, sin pérdida. Los PDF ya exportados no cambian: con los DPI en
 >   «(original)», sus páginas miden unas cuatro veces más de ancho y de alto si la
 >   imagen está a 300 DPI.
+> - **Las páginas ya guardadas no cambian**: tienen 300 DPI o ninguno fiable, aunque se
+>   escanearan o importaran a otra resolución. En el PDF por página salen con el tamaño
+>   calculado a 300. Para corregirlo, hay que volver a escanearlas o importarlas.
 > - **Apps que cambian los DPI al transferir** (modos `folder`, `pdf` y `tiff`): las
->   imágenes sin DPI, con 72 o con menos de 50 se tratan como si fueran de 300. Antes, un
+>   imágenes sin DPI, con 72, con 96 o con menos de 50 se tratan como si fueran de 300.
+>   Las demás se redimensionan desde los DPI reales que ahora guarda DocScan. Antes, un
 >   PNG o un JPG sin DPI se trataba como de 72: al pedir 300, se ampliaba más de cuatro
 >   veces.
 > - **Scripts que leen `app.transfer_config`**: el modo `"pdfa"` aparece ahora como
@@ -64,8 +68,19 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
   escribía Pillow: sin DPI de salida, un A4 a 300 DPI medía 2480×3508 puntos en lugar de
   595×842. Además, todas las páginas cargadas de un TIFF iban en JPEG RGB y no se
   aplicaba la calidad JPEG. Ahora el tamaño sale de los DPI de la imagen. Si faltan, son
-  72 o son menos de 50, se suponen 300. La resolución de la imagen solo cambia si se
+  72, 96 o menos de 50, se suponen 300. La resolución de la imagen solo cambia si se
   piden otros DPI. `ImageLib.save` escribe los PDF de la misma forma.
+- **Cada página guarda sus DPI reales** al escanearla o importarla, y los conserva al
+  rotarla. Antes, DocScan escribía siempre 300 o ninguno: un A4 a 200 DPI salía un tercio
+  más pequeño en el PDF por página. Con SANE se usan los que anota `scanimage`, que son
+  los del escáner aunque redondee los pedidos; con TWAIN y WIA, los de la imagen que
+  entrega el driver. Al importar, los de cada fichero y, en un TIFF, los de cada página.
+  Las páginas de un PDF se generan a 300 DPI. Los que no son fiables no se usan, y el
+  visor del Workbench tampoco los muestra. Solo se añade el dato: la imagen se guarda
+  igual que antes.
+- **Sustituir la imagen de una página ya no cambia sus DPI** (`replace_image`, o un paso
+  de imagen que la guarda). Si no se conocían, DocScan escribía 72 en un PNG o un JPG, y
+  un PNG a 300 pasaba a 299.
 - **«Fusionar» ya funciona con un PDF por página, y `ImageLib.merge_to_pdf(append=True)`
   en los scripts.** Los dos fallaban siempre con «save to original must be
   incremental», aunque el AI Mode recomienda esa función. Ahora las páginas se añaden a

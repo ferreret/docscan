@@ -50,6 +50,7 @@ from app.pipeline.page_context import (
 from app.services.barcode_service import BarcodeService
 from app.services.event_config import active_event_sources
 from app.services.batch_service import BatchService, replace_pipeline_barcodes
+from app.services.image_lib import Dpi, known_dpi, write_image
 from app.services.image_pipeline import ImagePipelineService
 from app.services.import_service import ImportService
 from app.services.ocr_service import OcrService
@@ -130,24 +131,10 @@ def format_image_info(width: int, height: int, dpi: int | None) -> str:
     return f"{size} \u2014 {dpi} DPI" if dpi else size
 
 
-MIN_PLAUSIBLE_DPI = 50
-
-
 def read_dpi(image_path: str | Path) -> int | None:
-    """DPI guardados en la imagen, o None. Solo lee la cabecera."""
-    try:
-        from PIL import Image
-
-        with Image.open(image_path) as img:
-            dpi = img.info.get("dpi")
-    except (OSError, ValueError) as e:
-        log.debug("Sin DPI para %s: %s", image_path, e)
-        return None
-    if not dpi:
-        return None
-    value = round(float(dpi[0]))
-    # cv2.imwrite deja los TIFF con resolución 1: eso no es un dato real.
-    return value if value >= MIN_PLAUSIBLE_DPI else None
+    """DPI guardados en la imagen, o None si faltan o no son fiables."""
+    dpi = known_dpi(image_path)
+    return round(dpi[0]) if dpi else None
 
 
 def page_review_message(
@@ -1487,6 +1474,7 @@ class WorkbenchWindow(QMainWindow):
         page_index: int,
         image: np.ndarray,
         source_path: str = "",
+        dpi: Dpi | None = None,
     ) -> None:
         """Una página ha sido adquirida: guardar, thumbnail, encolar."""
         images_dir = APP_IMAGES_DIR
@@ -1521,6 +1509,7 @@ class WorkbenchWindow(QMainWindow):
                 [image],
                 output_format=output_format,
                 image_config=image_config,
+                dpis=[dpi],
             )
             session.commit()
             for p in pages:
@@ -1720,12 +1709,10 @@ class WorkbenchWindow(QMainWindow):
                 try:
                     from app.services.image_lib import ImageLib
 
-                    original_dpi = ImageLib.get_dpi(page.image_path)
-                    dpi_val = int(original_dpi[0]) if original_dpi[0] > 0 else None
                     ImageLib.save(
                         page_ctx.image,
                         page.image_path,
-                        dpi=dpi_val,
+                        dpi=known_dpi(page.image_path),
                     )
                 except Exception as e:
                     log.error("Error guardando imagen procesada: %s", e)
@@ -2607,8 +2594,10 @@ class WorkbenchWindow(QMainWindow):
 
         img_h, img_w = image.shape[:2]
 
+        dpi = known_dpi(page.image_path)
         rotated = cv2.rotate(image, cv2.ROTATE_90_CLOCKWISE)
-        cv2.imwrite(page.image_path, rotated)
+        # Al girar 90°, los DPI de cada eje se intercambian
+        write_image(rotated, Path(page.image_path), (dpi[1], dpi[0]) if dpi else None)
 
         # Rotar coordenadas de barcodes: (x, y, w, h) -> 90° CW
         # Nuevo sistema: new_x = img_h - y - h, new_y = x, new_w = h, new_h = w
