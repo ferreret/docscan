@@ -125,8 +125,11 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
     Con PDF/A, que sí reescribe el fichero, también se rechazan los daños que solo
     detecta qpdf: con uno de ellos salía un PDF/A conforme con 2 páginas en lugar de 4.
   - **Permisos**: un PDF privado pasaba a tener los permisos por defecto y podían
-    leerlo otros usuarios. Ahora conserva los suyos. Los scripts y el PDF por página
-    ya pueden ampliar un PDF de solo lectura en Linux.
+    leerlo otros usuarios. Ahora conserva los suyos en todo momento y la copia de
+    trabajo es privada. Durante un momento, aún tienen los permisos por defecto la
+    copia de seguridad de la transferencia, mientras se crea, y los temporales de la
+    conversión a PDF/A. Los scripts y el PDF por página ya pueden ampliar un PDF de
+    solo lectura en Linux.
   - **Errores**: los motivos del rechazo PDF/A ya no muestran la ruta de los ficheros
     provisionales, sino el nombre del fichero final.
 - **Al cambiar los DPI de salida, la imagen ya no se amplía ni se remuestrea sin

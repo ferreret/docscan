@@ -12,6 +12,9 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
+import stat
+from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -23,6 +26,7 @@ from pikepdf import pdfa
 
 from app.pipeline.page_context import AppContext, BatchContext
 from app.services import image_lib, pdfa_service
+from app.services.image_lib import ImageLib, write_pdf
 from app.services.output_journal import OutputJournal
 from app.services.script_engine import ScriptEngine
 from app.services.transfer_flow import execute_transfer
@@ -217,6 +221,137 @@ class TestAmpliar:
         assert result.success, result.errors
         assert pdf.stat().st_mode & 0o777 == mode
         assert len(_sizes(pdf)) == 3 + _added(grouping)
+
+
+def _mode(path: Path) -> int:
+    return stat.S_IMODE(path.stat().st_mode)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="permisos POSIX")
+class TestPermisosMientrasSeAmplia:
+    """Otros usuarios con acceso a la carpeta no pueden leer un PDF privado.
+
+    Quedan fuera la copia de ``OutputJournal`` mientras se crea y, con PDF/A,
+    el temporal de pikepdf, que usa los permisos por defecto.
+    """
+
+    @pytest.fixture(autouse=True)
+    def _umask(self) -> Iterator[None]:
+        """Los ficheros nuevos los puede leer cualquiera (0644)."""
+        previous = os.umask(0o022)
+        yield
+        os.umask(previous)
+
+    @pytest.mark.parametrize("stale", [False, True], ids=["", "con restos"])
+    @pytest.mark.parametrize("mode", [0o600, 0o440], ids=["0600", "0440"])
+    @all_conformances
+    @both_groupings
+    def test_la_copia_es_privada_desde_que_se_crea(
+        self, tmp_path, grouping, conformance, mode, stale
+    ):
+        pdf = tmp_path / "out" / "B.pdf"
+        _foreign_pdf(pdf, attachment=False)
+        pdf.chmod(mode)
+        if stale:  # de un cierre inesperado, con permisos para todos
+            for name in (".B.pdf.tmp", ".B.pdf.src.tmp"):
+                (pdf.parent / name).write_bytes(b"resto")
+        real, seen = shutil.copyfile, []
+
+        def copia(src, dst, **kwargs):
+            result = real(src, dst, **kwargs)
+            if Path(dst).suffix == ".tmp":
+                seen.append(_mode(Path(dst)))
+            return result
+
+        with patch.object(shutil, "copyfile", copia):
+            _, result = _transfer(tmp_path, grouping, conformance)
+        assert result.success, result.errors
+        assert seen == [0o600]
+        assert _mode(pdf) == mode
+
+    @pytest.mark.parametrize("mode", [0o600, 0o440], ids=["0600", "0440"])
+    @all_conformances
+    @both_groupings
+    def test_lo_sustituye_un_fichero_con_sus_permisos(
+        self, tmp_path, grouping, conformance, mode
+    ):
+        pdf = tmp_path / "out" / "B.pdf"
+        _foreign_pdf(pdf, attachment=False)
+        pdf.chmod(mode)
+        real, seen = Path.replace, []
+
+        def sustituye(self, target):
+            if Path(target) == pdf:
+                seen.append(_mode(self))
+            return real(self, target)
+
+        with patch.object(Path, "replace", sustituye):
+            _, result = _transfer(tmp_path, grouping, conformance)
+        assert result.success, result.errors
+        assert seen == [mode]
+        assert _mode(pdf) == mode
+
+    @pytest.mark.parametrize("convert", [None, shutil.copyfile], ids=["", "convert"])
+    def test_si_no_se_pueden_poner_no_se_toca_el_pdf(self, tmp_path, convert):
+        """También en los scripts, que no tienen quien restaure el PDF."""
+        pdf = tmp_path / "B.pdf"
+        original = _foreign_pdf(pdf)
+        pdf.chmod(0o440)
+        real = Path.chmod
+
+        def falla(self, mode, **kwargs):
+            if mode == 0o440:
+                raise PermissionError("sin permisos")
+            real(self, mode, **kwargs)
+
+        with (
+            patch.object(Path, "chmod", falla),
+            pytest.raises(PermissionError, match="sin permisos"),
+        ):
+            write_pdf([_bw()], pdf, dpi=300, quality=85, append=True, convert=convert)
+        assert pdf.read_bytes() == original
+        assert _mode(pdf) == 0o440
+        _assert_only(tmp_path, "B.pdf")
+
+    @pytest.mark.parametrize("convert", [None, shutil.copyfile], ids=["", "convert"])
+    def test_como_en_windows_no_queda_un_temporal_de_solo_lectura(
+        self, tmp_path, convert
+    ):
+        """Windows no deja sustituir ni borrar un fichero de solo lectura."""
+        pdf = tmp_path / "B.pdf"
+        original = _foreign_pdf(pdf)
+        pdf.chmod(0o444)
+        real_replace, real_unlink = Path.replace, Path.unlink
+
+        def check(path: Path) -> None:
+            if path.exists() and not _mode(path) & stat.S_IWUSR:
+                raise PermissionError(f"Acceso denegado: {path.name}")
+
+        def replace(self, target):
+            check(Path(target))
+            return real_replace(self, target)
+
+        def unlink(self, missing_ok=False):
+            check(self)
+            real_unlink(self, missing_ok=missing_ok)
+
+        with (
+            patch.object(Path, "replace", replace),
+            patch.object(Path, "unlink", unlink),
+            pytest.raises(PermissionError, match="Acceso denegado: B.pdf"),
+        ):
+            write_pdf([_bw()], pdf, dpi=300, quality=85, append=True, convert=convert)
+        assert pdf.read_bytes() == original
+        assert _mode(pdf) == 0o444
+        _assert_only(tmp_path, "B.pdf")
+
+    def test_un_pdf_nuevo_tiene_los_permisos_de_siempre(self, tmp_path):
+        ImageLib.merge_to_pdf([_bw()], tmp_path / "nuevo.pdf", append=True)
+        assert _mode(tmp_path / "nuevo.pdf") == 0o644
+        for conformance in CONFORMANCES:
+            pdf, result = _transfer(tmp_path / conformance, "batch", conformance)
+            assert result.success, result.errors
+            assert _mode(pdf) == 0o644
 
 
 class TestProtegido:

@@ -273,6 +273,9 @@ Vale para el modo `pdf`, por lote o por documento, y para el
 - **Con PDF/A**, que solo existe en el modo `pdf`, se convierte el fichero entero (ver
   [Conformidad PDF/A](#conformidad-pdfa)).
 - El PDF conserva sus permisos. En Linux también se puede ampliar uno de solo lectura.
+  Mientras se amplía, la copia de seguridad y los temporales de PDF/A pueden tener un
+  momento los permisos por defecto. Si el contenido es confidencial, limita el acceso
+  a la carpeta de destino.
 
 **La transferencia falla** con el motivo, y el PDF queda como estaba, si:
 

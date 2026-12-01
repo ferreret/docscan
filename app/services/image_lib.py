@@ -334,9 +334,11 @@ def write_pdf(
     try:
         if append:
             mode = stat.S_IMODE(path.stat().st_mode)
+            # La copia es privada desde antes de escribir en ella. Además, así
+            # se puede ampliar un PDF de solo lectura.
+            _discard(src)  # si quedó de un cierre inesperado
+            src.touch(mode=0o600, exist_ok=False)
             shutil.copyfile(path, src)
-            # La copia tiene que poderse ampliar aunque sea de solo lectura.
-            src.chmod(mode | stat.S_IWUSR)
         with _open_copy(src, path.name) if append else pymupdf.open() as doc:
             if append:
                 if doc.needs_pass:
@@ -355,13 +357,24 @@ def write_pdf(
             total = doc.page_count
         if convert:
             convert(src, tmp)
-        tmp.replace(path)
         if append:
-            path.chmod(mode)
+            # Antes de sustituirlo: el PDF nunca tiene otros permisos y, si
+            # esto falla, queda como estaba.
+            tmp.chmod(mode)
+        tmp.replace(path)
     finally:
-        src.unlink(missing_ok=True)
-        tmp.unlink(missing_ok=True)
+        _discard(src)
+        _discard(tmp)
     return total
+
+
+def _discard(tmp: Path) -> None:
+    """Borra un temporal, si existe, aunque sea de solo lectura."""
+    try:
+        tmp.unlink(missing_ok=True)
+    except PermissionError:  # Windows no borra los de solo lectura
+        tmp.chmod(stat.S_IWUSR)
+        tmp.unlink()
 
 
 def _open_copy(tmp: Path, name: str) -> pymupdf.Document:
