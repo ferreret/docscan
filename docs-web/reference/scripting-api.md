@@ -40,7 +40,7 @@ otro error del script. El cliente se cierra al cerrar la aplicación.
 | `description` | str | Descripción |
 | `config` | dict | Configuración de IA |
 | `batch_fields_def` | list[dict] | Definición de los campos de lote |
-| `transfer_config` | dict | Configuración de transferencia |
+| `transfer_config` | dict | Configuración de transferencia. Si `destination` empieza por `~`, llega ya con la carpeta personal (si no se puede resolver, tal como se guardó) |
 | `pipeline_steps` | list[dict] | Pasos del pipeline, tal como se guardan (`id`, `type`, `enabled` y las opciones de cada tipo). En la prueba del pipeline del Configurador, los pasos que se están editando |
 | `auto_transfer` | bool | Transferir automáticamente |
 | `output_format` | str | Formato de salida |

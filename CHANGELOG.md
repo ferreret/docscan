@@ -19,6 +19,21 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 - **Una respuesta de Anthropic cortada o rechazada ya no se propone como un cambio**:
   el AI Mode no miraba el motivo de parada y podía mostrar una App incompleta como si
   fuera correcta. Ahora avisa con un error y no propone nada.
+- **Un destino que empieza por `~` ya no acaba en una carpeta llamada `~`.** Con
+  `~/Documents/docscan/export/`, la transferencia terminaba como correcta, pero los
+  ficheros quedaban en una carpeta `~` dentro del directorio de trabajo. Ahora `~` es
+  la carpeta personal del usuario que ejecuta DocScan en todos los modos, tanto en el
+  Workbench como en el worker desatendido y en `--direct-mode`. Los scripts también
+  reciben la ruta ya resuelta en `app.transfer_config["destination"]`. Si no se puede
+  resolver (por ejemplo, `~usuario` con un usuario que no existe), la transferencia
+  falla con el motivo, sin escribir nada ni ejecutar `on_transfer_advanced`. Si ya
+  habías transferido con un destino así, busca los ficheros en esa carpeta `~`. Si la
+  borras desde un terminal, escribe su ruta completa entre comillas: `~` a secas es tu
+  carpeta personal.
+- **El AI Mode muestra dónde exportará la App antes de aceptarla.** La tarjeta de la
+  propuesta no decía nada de la transferencia; ahora incluye el modo y el destino. Una
+  ruta larga tampoco saca los botones del panel: si no cabe, se lee entera en el
+  tooltip. Además, se pide al modelo que proponga siempre una ruta absoluta.
 
 ## [0.1.11] - 2026-11-04
 

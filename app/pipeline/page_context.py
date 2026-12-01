@@ -13,6 +13,8 @@ from typing import Any
 
 import numpy as np
 
+from app.services.transfer_service import TransferAbortedError, resolve_destination
+
 log = logging.getLogger(__name__)
 
 
@@ -148,11 +150,28 @@ class AppContext:
             description=app.description or "",
             config=_load_json(app.ai_config_json, {}, "ai_config_json"),
             batch_fields_def=_load_json(app.batch_fields_json, [], "batch_fields_json"),
-            transfer_config=_load_json(app.transfer_json, {}, "transfer_json"),
+            transfer_config=_load_transfer_config(app.transfer_json),
             pipeline_steps=_load_json(app.pipeline_json, [], "pipeline_json"),
             auto_transfer=bool(app.auto_transfer),
             output_format=app.output_format or "tiff",
         )
+
+
+def _load_transfer_config(raw: str | None) -> dict[str, Any]:
+    """Config de transferencia para los scripts, con la ``~`` del destino resuelta.
+
+    Así el script que escribe en ``app.transfer_config["destination"]`` usa la
+    misma carpeta que la transferencia. Si no se puede resolver se deja como
+    está: la transferencia fallará con el motivo.
+    """
+    config = _load_json(raw, {}, "transfer_json")
+    destination = config.get("destination")
+    if isinstance(destination, str):
+        try:
+            config["destination"] = resolve_destination(destination)
+        except TransferAbortedError as e:
+            log.warning("%s", e)
+    return config
 
 
 def _load_json(raw: str | None, default: Any, column: str) -> Any:
