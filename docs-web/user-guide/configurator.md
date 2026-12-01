@@ -155,6 +155,8 @@ Ver [Transferencia](transfer.md) para las opciones de exportación. Además del
 destino y el patrón:
 
 - **Modo**: `folder`, `pdf`, `tiff` (multipágina) o `csv`.
+- **Formato** (modo `folder`): el original, `tiff`, `png`, `jpg` o `pdf` (un PDF
+  por página; ver [Imágenes de salida](transfer.md#imagenes-de-salida)).
 - **Conformidad PDF/A** (modo `pdf`): ninguna, PDF/A-1b o PDF/A-2b
   (ver [Conformidad PDF/A](transfer.md#conformidad-pdfa)).
 - **Nombre por**: *Patrón* o *Script*. Con *Script* aparece un editor con la

@@ -15,6 +15,10 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 > - **Con «Fusionar»**, la transferencia **falla** si el PDF existente no se puede
 >   validar como PDF/A (fuentes sin incrustar, formularios, adjuntos…). El fichero
 >   queda como estaba.
+> - **Apps con un PDF por página** (modo `folder` con formato `pdf`, que hasta ahora
+>   solo se podía elegir con el AI Mode) **o con un formato que no estaba en la lista**,
+>   como `jpeg` o `bmp`: si se guardaron en el Configurador, el formato pasó a
+>   «(original)». Compruébalo en *Configurador → Transferencia → Formato*.
 > - **Scripts que leen `app.transfer_config`**: el modo `"pdfa"` aparece ahora como
 >   `"pdf"`, con `pdf_conformance` a `"PdfA2b"`.
 > - **Al volver a la v0.1.12 o a una anterior**, o al importar en ella una App guardada
@@ -30,6 +34,9 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
   falla con el motivo y el destino queda como estaba: nunca sale un PDF corriente en
   su lugar. No está disponible para un PDF por página ni para los ficheros que crean
   los scripts.
+- **Un PDF por página desde el Configurador**: en el modo `folder`, *Formato* ofrece
+  `pdf`, como en FlexibarNET10. El manual explica sus límites: el tamaño de la página,
+  la compresión y «Fusionar».
 - **Validación con veraPDF**, el validador de referencia de PDF/A, en el CI. Antes de
   programarlo, se comprobaron con veraPDF 1.30.4 31 ficheros sintéticos en los
   niveles 1b y 2b.
@@ -45,6 +52,16 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ### 🐛 Corregido
 
+- **Guardar una App en el Configurador ya no cambia el formato de salida**, aunque no
+  se tocara nada. El desplegable no tenía `pdf`, que el AI Mode sí puede elegir, y
+  cualquier formato que no estuviera en la lista pasaba a «(original)»: las páginas se
+  exportaban sin convertir y sin avisar. Si la App tenía además un nivel PDF/A, la
+  transferencia dejaba de fallar, como debe, y copiaba los originales. Ahora también se
+  conservan los formatos que no están en la lista, como `jpeg` o `bmp`.
+- **La conformidad PDF/A se puede quitar con un PDF por página.** Esa combinación sigue
+  fallando, pero ahora el Configurador muestra ahí *Conformidad PDF/A* con un aviso, y
+  el error explica los pasos. Antes había que pedírselo al AI Mode. Con el formato
+  escrito `.pdf`, esa comprobación se saltaba y salía un PDF corriente.
 - **El modo `pdfa` no generaba PDF/A**: salía el mismo PDF que con `pdf`, sin los
   metadatos obligatorios de la norma.
 - **El modo `pdfa` con «Fusionar» borraba contenido del PDF existente**: los enlaces,

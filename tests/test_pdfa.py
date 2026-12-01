@@ -31,8 +31,10 @@ from app.services.pdfa_service import (
 from app.services.transfer_service import (
     TransferConfig,
     TransferService,
+    normalize_output_format,
     parse_transfer_config,
 )
+from app.ui.configurator.tabs.tab_transfer import TransferTab
 
 LEVELS = [("PdfA1b", "1b"), ("PdfA2b", "2b")]
 
@@ -119,6 +121,25 @@ class TestConfiguracion:
     )
     def test_normaliza_sin_perder_los_desconocidos(self, value, expected):
         assert normalize_conformance(value) == expected
+
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            (None, ""),
+            ("", ""),
+            ("PDF", "pdf"),
+            (".pdf", "pdf"),
+            (" Tiff ", "tiff"),
+            ("jpg", "jpg"),
+            # Sin sinónimos: «jpeg» sale con la extensión .jpeg
+            ("jpeg", "jpeg"),
+            ("XYZ", "XYZ"),
+            ("  ", "  "),  # falla al transferir: no es «(original)»
+        ],
+    )
+    def test_normaliza_el_formato_sin_perder_los_desconocidos(self, value, expected):
+        assert normalize_output_format(value) == expected
+        assert TransferConfig(output_format=value).output_format == expected
 
     @pytest.mark.parametrize(
         ("mode", "conformance", "expected"),
@@ -318,37 +339,133 @@ class TestTransferencia:
         assert result.files_transferred == 0
         assert not (tmp_path / "out").exists()
 
-    def test_pdf_por_pagina_explica_como_seguir(self, tmp_path):
+    @pytest.mark.parametrize("conformance", ["PdfA1b", "PdfA2b", "PdfA9z"])
+    @pytest.mark.parametrize("output_format", ["pdf", "PDF", ".pdf", " pdf "])
+    def test_pdf_por_pagina_explica_como_seguir(
+        self, tmp_path, output_format, conformance
+    ):
         """Falla hasta que el usuario decide, y el mensaje dice cómo hacerlo.
 
-        ``test_configurator.py`` comprueba por qué no propone quitar la
-        conformidad desde el Configurador.
+        ``TestPdfPorPaginaConfigurador`` sigue los pasos. Antes, con ``.pdf``
+        salía un PDF corriente en lugar del PDF/A.
         """
-        pages = _pages(tmp_path, _color())
         out = tmp_path / "out"
-        transfer = {
-            "mode": "folder",
-            "output_format": "pdf",
-            "pdf_conformance": "PdfA2b",
-            "destination": str(out),
-            "filename_pattern": "pagina",
-            "create_subdirs": False,
-        }
-        config = parse_transfer_config(json.dumps(transfer))
-        result = TransferService().transfer(pages, config)
+        config = _config(
+            out,
+            mode="folder",
+            output_format=output_format,
+            pdf_conformance=conformance,
+        )
+        result = TransferService().transfer(_pages(tmp_path, _color()), config)
         assert not result.success
         [error] = result.errors
-        for text in ("modo «pdf»", "AI Mode", "pdf_conformance en «None»"):
+        for text in (
+            "PDF por página",
+            "Configurador → Transferencia",
+            "modo «pdf»",
+            "«Conformidad PDF/A» en «Ninguna»",
+        ):
             assert text in error
-        assert "No lo quites desde el Configurador" in error
+        assert "AI Mode" not in error
         assert not out.exists()
 
-        # Con el cambio que pide el mensaje, sale un PDF por página
-        transfer["pdf_conformance"] = "None"
-        config = parse_transfer_config(json.dumps(transfer))
-        result = TransferService().transfer(pages, config)
+
+class TestPdfPorPaginaConfigurador:
+    """Guardar en el Configurador y transferir de verdad.
+
+    Sigue los dos caminos que propone el mensaje de ``conformance_problem``.
+    """
+
+    def _saved(self, qtbot, out: Path, edit=None, **kw) -> TransferConfig:
+        """Abre la App en la pestaña, la edita con ``edit`` y la guarda."""
+        app = SimpleNamespace(
+            transfer_json=json.dumps(
+                {
+                    "mode": "folder",
+                    "output_format": "pdf",
+                    "destination": str(out),
+                    "filename_pattern": "pagina_{page_index}",
+                    "create_subdirs": False,
+                    **kw,
+                }
+            )
+        )
+        tab = TransferTab(app)
+        qtbot.addWidget(tab)
+        if edit:
+            edit(tab)
+        tab.apply_to(app)
+        return parse_transfer_config(app.transfer_json)
+
+    def _assert_un_pdf_por_pagina(self, out: Path) -> None:
+        files = sorted(out.iterdir())
+        assert [f.name for f in files] == ["pagina_0.pdf", "pagina_1.pdf"]
+        for path in files:
+            with pymupdf.open(path) as doc:
+                assert doc.is_pdf
+                assert doc.page_count == 1
+
+    @pytest.mark.parametrize("stored", ["pdf", "PDF", ".pdf"])
+    def test_guardar_sin_cambios_sigue_dando_un_pdf_por_pagina(
+        self, qtbot, tmp_path, stored
+    ):
+        out = tmp_path / "out"
+        config = self._saved(qtbot, out, output_format=stored)
+        result = TransferService().transfer(_pages(tmp_path, _color(), _bw()), config)
         assert result.success, result.errors
-        assert [p.name for p in out.iterdir()] == ["pagina.pdf"]
+        assert result.files_transferred == 2
+        self._assert_un_pdf_por_pagina(out)
+
+    @pytest.mark.parametrize("conformance", ["PdfA1b", "PdfA2b"])
+    def test_guardar_sin_cambios_no_quita_la_conformidad(
+        self, qtbot, tmp_path, conformance
+    ):
+        out = tmp_path / "out"
+        config = self._saved(qtbot, out, pdf_conformance=conformance)
+        result = TransferService().transfer(_pages(tmp_path, _color()), config)
+        assert not result.success
+        assert "un PDF por página" in result.errors[0]
+        assert not out.exists()
+
+    @pytest.mark.parametrize("conformance", ["PdfA1b", "PdfA2b", "PdfA9z"])
+    def test_paso_1_quitar_la_conformidad(self, qtbot, tmp_path, conformance):
+        def quitar(tab: TransferTab) -> None:
+            combo = tab._pdf_conformance_combo
+            assert not tab._pdf_group.isHidden()
+            combo.setCurrentIndex(combo.findData("None"))
+
+        out = tmp_path / "out"
+        config = self._saved(qtbot, out, quitar, pdf_conformance=conformance)
+        result = TransferService().transfer(_pages(tmp_path, _color(), _bw()), config)
+        assert result.success, result.errors
+        self._assert_un_pdf_por_pagina(out)
+
+    @pytest.mark.parametrize(("conformance", "level"), LEVELS)
+    def test_paso_2_cambiar_al_modo_pdf(self, qtbot, tmp_path, conformance, level):
+        out = tmp_path / "out"
+        config = self._saved(
+            qtbot,
+            out,
+            lambda tab: tab._mode_combo.setCurrentText("pdf"),
+            pdf_conformance=conformance,
+        )
+        result = TransferService().transfer(_pages(tmp_path, _color(), _bw()), config)
+        assert result.success, result.errors
+        [path] = out.iterdir()
+        assert pdfa.validate_written(path, level).passed
+        with pymupdf.open(path) as doc:
+            assert doc.page_count == 2
+
+    def test_un_formato_desconocido_falla_tambien_despues_de_guardar(
+        self, qtbot, tmp_path
+    ):
+        """Con «(original)» se exportarían los ficheros sin convertir."""
+        out = tmp_path / "out"
+        config = self._saved(qtbot, out, output_format="xyz")
+        result = TransferService().transfer(_pages(tmp_path, _color()), config)
+        assert not result.success
+        assert ".xyz" in result.errors[0]
+        assert not out.exists()
 
 
 class TestFicherosProvisionales:
