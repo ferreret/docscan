@@ -16,6 +16,8 @@ import cv2
 import numpy as np
 import pymupdf
 
+from app.services.image_lib import Dpi, known_dpi, tiff_dpis
+
 log = logging.getLogger(__name__)
 
 # Extensiones soportadas
@@ -24,6 +26,27 @@ PDF_EXTENSIONS = {".pdf"}
 ALL_EXTENSIONS = IMAGE_EXTENSIONS | PDF_EXTENSIONS
 
 DEFAULT_DPI = 300
+
+
+def import_dpis(path: Path | str, count: int, pdf_dpi: int) -> list[Dpi | None]:
+    """DPI de las páginas que ha dado ``import_file``, en el mismo orden.
+
+    Args:
+        path: Fichero importado.
+        count: Páginas que ha dado.
+        pdf_dpi: DPI a los que se han generado las páginas de los PDF.
+
+    Returns:
+        Un valor por página; None si no se conoce o no es fiable.
+    """
+    suffix = Path(path).suffix.lower()
+    if suffix in PDF_EXTENSIONS:
+        return [(pdf_dpi, pdf_dpi)] * count
+    if suffix in (".tiff", ".tif"):
+        dpis = tiff_dpis(path)
+        # Sin saber qué página es cada una, mejor ninguno que uno equivocado.
+        return dpis if len(dpis) == count else [None] * count
+    return [known_dpi(path)] * count
 
 
 class ImportService:

@@ -93,8 +93,10 @@ aplica al guardar las páginas del lote.
 
 Al cambiar los DPI, la imagen se redimensiona desde los que tiene guardados. Si
 faltan o no son fiables, se suponen 300, tanto en este modo como en `pdf` y `tiff`.
-No son fiables los menores de 50, ni 72, que es el valor que queda cuando no se
-conocen.
+No son fiables los menores de 50, ni 72 y 96, que son los valores que muchos
+programas escriben cuando no los conocen. DocScan guarda con cada página los DPI
+del escáner o del fichero importado, y los conserva al rotarla. En las páginas de
+un PDF son 300, los que usa para generar la imagen.
 
 En el **PDF por página**:
 
@@ -113,10 +115,15 @@ Si una App trae otro formato, como `jpeg` o `bmp`, el Configurador lo muestra y 
 conserva al guardar. Si DocScan no sabe generarlo, la transferencia falla.
 
 !!! warning "Límites del PDF por página"
-    - **Tamaño**: DocScan no guarda con cada página los DPI con los que se escaneó o
-      importó: escribe 300 o ninguno, y entonces se suponen 300. Si eran otros, el
+    - **Tamaño**: si no se conocen los DPI reales, se suponen 300. Si eran otros, el
       tamaño no es el del papel. Por ejemplo, un A4 a 200 DPI sale un tercio más
-      estrecho y más bajo. La imagen es la misma.
+      estrecho y más bajo. La imagen es la misma. Pasa con:
+        - las imágenes sin DPI, o con unos que no son fiables;
+        - las páginas guardadas con la v0.1.12 o una anterior, que tienen 300 o
+          ninguno fiable. Para corregirlas, hay que volver a escanearlas o importarlas.
+    - **Cambios de escala**: si un script cambia la escala de la imagen, la página
+      conserva sus DPI y sale con otro tamaño. También pasa con un paso `Resize` con
+      «Guardar el resultado en el fichero de la página» marcado.
     - **«Fusionar»**: no se puede ampliar un PDF que pide contraseña para abrirlo, ni
       uno en el que se detectan daños, porque se podría perder contenido. La
       transferencia falla con el motivo y el PDF queda como estaba.
