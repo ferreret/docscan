@@ -233,9 +233,14 @@ def conformance_problem(config: TransferConfig) -> str | None:
             "Ninguna, PDF/A-1b o PDF/A-2b en Configurador → Transferencia"
         )
     if per_page_pdf:
+        # El Configurador no sirve para quitarla: no tiene ese formato y, al
+        # guardar, lo cambia por «(original)».
         return (
-            "PDF/A no está disponible con un PDF por página: usa el modo «pdf» "
-            "o quita la conformidad PDF/A"
+            "PDF/A no está disponible con un PDF por página. Para generar "
+            "PDF/A, elige el modo «pdf» en Configurador → Transferencia. Para "
+            "seguir con un PDF por página sin PDF/A, pide al AI Mode que ponga "
+            "pdf_conformance en «None» y conserve lo demás. No lo quites desde "
+            "el Configurador: al guardar, cambia el formato PDF por «(original)»"
         )
     return None
 
@@ -797,7 +802,10 @@ class TransferService:
         from app.services.image_lib import add_pdf_page
 
         to_pdfa = config.pdf_conformance != NO_CONFORMANCE
-        plain = tmp.with_name(f"{tmp.name}.pdf") if to_pdfa else tmp
+        # Sin terminar en .pdf: un programa que vigile la carpeta de destino
+        # podría recoger este PDF, que aún no es PDF/A (en Windows, el punto
+        # inicial no oculta el fichero).
+        plain = path.with_name(f".{path.name}.src.tmp") if to_pdfa else tmp
         try:
             doc = pymupdf.open(str(path)) if append else pymupdf.open()
             try:

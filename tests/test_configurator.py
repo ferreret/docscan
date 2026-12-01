@@ -484,6 +484,25 @@ class TestTransferTab:
         config = json.loads(sample_app.transfer_json)
         assert (config["mode"], config["pdf_conformance"]) == ("pdf", conformance)
 
+    def test_guardar_cambia_el_pdf_por_pagina_por_original(self, qtbot, sample_app):
+        """Por esto ``conformance_problem`` no propone usar el Configurador.
+
+        El Configurador no tiene el formato ``pdf`` (solo lo pone el AI Mode)
+        y lo pierde al guardar. Si se corrige, hay que revisar ese mensaje y
+        la sección «Conformidad PDF/A» del manual. La conformidad se conserva.
+        """
+        sample_app.transfer_json = json.dumps(
+            {"mode": "folder", "output_format": "pdf", "pdf_conformance": "PdfA2b"}
+        )
+        tab = TransferTab(sample_app)
+        qtbot.addWidget(tab)
+        assert tab._pdf_group.isHidden()
+
+        tab.apply_to(sample_app)
+        config = json.loads(sample_app.transfer_json)
+        assert config["output_format"] == ""
+        assert config["pdf_conformance"] == "PdfA2b"
+
     def test_ya_no_se_ofrece_el_modo_pdfa(self, qtbot, sample_app):
         tab = TransferTab(sample_app)
         qtbot.addWidget(tab)

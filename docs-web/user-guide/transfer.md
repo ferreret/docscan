@@ -116,7 +116,10 @@ que ya tenía:
 Los ficheros que crean los scripts con `ImageLib` **no** heredan este nivel: son
 PDF corrientes. Tampoco está disponible para un PDF por página (modo `folder` con
 formato `pdf`, que solo se puede configurar con el AI Mode): esa combinación hace
-fallar la transferencia.
+fallar la transferencia. Para generar PDF/A, usa el modo `pdf`. Para seguir con un
+PDF por página sin PDF/A, pide al AI Mode que ponga `pdf_conformance` en `None` y
+conserve lo demás. No lo quites desde el Configurador: al guardar, cambia el formato
+PDF por «(original)».
 
 !!! warning "Apps con el antiguo modo `pdfa`"
     Hasta la v0.1.12, `pdfa` generaba un PDF corriente y, con «Fusionar», borraba

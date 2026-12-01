@@ -318,6 +318,81 @@ class TestTransferencia:
         assert result.files_transferred == 0
         assert not (tmp_path / "out").exists()
 
+    def test_pdf_por_pagina_explica_como_seguir(self, tmp_path):
+        """Falla hasta que el usuario decide, y el mensaje dice cómo hacerlo.
+
+        ``test_configurator.py`` comprueba por qué no propone quitar la
+        conformidad desde el Configurador.
+        """
+        pages = _pages(tmp_path, _color())
+        out = tmp_path / "out"
+        transfer = {
+            "mode": "folder",
+            "output_format": "pdf",
+            "pdf_conformance": "PdfA2b",
+            "destination": str(out),
+            "filename_pattern": "pagina",
+            "create_subdirs": False,
+        }
+        config = parse_transfer_config(json.dumps(transfer))
+        result = TransferService().transfer(pages, config)
+        assert not result.success
+        [error] = result.errors
+        for text in ("modo «pdf»", "AI Mode", "pdf_conformance en «None»"):
+            assert text in error
+        assert "No lo quites desde el Configurador" in error
+        assert not out.exists()
+
+        # Con el cambio que pide el mensaje, sale un PDF por página
+        transfer["pdf_conformance"] = "None"
+        config = parse_transfer_config(json.dumps(transfer))
+        result = TransferService().transfer(pages, config)
+        assert result.success, result.errors
+        assert [p.name for p in out.iterdir()] == ["pagina.pdf"]
+
+
+class TestFicherosProvisionales:
+    """Un programa que vigile el destino no debe ver un PDF que no es PDF/A."""
+
+    @pytest.mark.parametrize("fails", [False, True], ids=["conforme", "falla"])
+    @pytest.mark.parametrize("exists", [False, True], ids=["nuevo", "fusionar"])
+    def test_mientras_se_convierte_solo_se_ven_los_definitivos(
+        self, tmp_path, monkeypatch, exists, fails
+    ):
+        out = tmp_path / "out"
+        path = out / "doc.pdf"
+        before = _existing(path, lambda doc: None) if exists else None
+        seen: list[list[str]] = []
+        real_save = pdfa.save
+
+        def look() -> None:
+            seen.append([p.name for p in out.iterdir() if p.suffix.lower() == ".pdf"])
+            if exists:
+                assert path.read_bytes() == before
+
+        def save(*args, **kwargs):
+            look()  # ya está escrito el PDF provisional
+            if fails:
+                raise RuntimeError("fallo simulado")
+            report = real_save(*args, **kwargs)
+            look()  # y ahora también el PDF/A, sin renombrar
+            return report
+
+        monkeypatch.setattr(pdfa, "save", save)
+        result = TransferService().transfer(
+            _pages(tmp_path, _color()), _config(out, collision_policy="merge")
+        )
+
+        assert result.success is not fails, result.errors
+        final = ["doc.pdf"] if exists else []
+        assert seen == [final] * (1 if fails else 2)
+        if fails and not exists:
+            assert not out.exists()
+        else:
+            assert [p.name for p in out.iterdir()] == ["doc.pdf"]
+        if fails and exists:
+            assert path.read_bytes() == before
+
 
 class TestFusionar:
     @pytest.mark.parametrize(("conformance", "level"), LEVELS)
