@@ -388,7 +388,7 @@ class TestProtegido:
                 assert len(doc.pages) == 3 + lote * _added(grouping)
                 assert doc.check_pdf_syntax() == []
             # La clave del propietario es la misma
-            with pikepdf.open(pdf, password="propietario") as doc:
+            with pikepdf.open(pdf, password=OWNER["owner_pw"]) as doc:
                 assert doc.owner_password_matched
 
     @encryptions
@@ -445,7 +445,7 @@ class TestProtegido:
 
         # Sin la protección, quitada con la clave: se convierte a PDF/A
         with pikepdf.open(
-            pdf, password="propietario", allow_overwriting_input=True
+            pdf, password=OWNER["owner_pw"], allow_overwriting_input=True
         ) as doc:
             doc.save(pdf, encryption=False)
         _, result = _transfer(tmp_path, grouping, conformance)
