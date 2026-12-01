@@ -30,7 +30,7 @@ Un prototipo **en Python** que procesa páginas en paralelo sin acumularlas en m
 
 **Seguir en Python y aplicar primero las mejoras medidas.** Propongo empezar por una prueba de 5 días, como máximo, con criterios para seguir o abandonar (§8). Rust se puede reconsiderar para una pieza concreta si, después de optimizar, un perfil con trabajo real muestra que el problema es Python.
 
-> **Importante, con o sin Rust.** Al medir he encontrado problemas que ya existen. El más urgente: **RapidOCR no funciona en un paquete de Linux generado con nuestro `.spec`**, porque faltan sus modelos y su configuración. El `.spec` de Windows tiene la misma carencia. No he probado los instaladores publicados. Los demás problemas están en §9.
+> **Importante, con o sin Rust.** Al medir he encontrado problemas que ya existen. El más urgente: **RapidOCR no funciona en un paquete de Linux generado con nuestro `.spec`**, porque faltan sus modelos, su configuración y parte de su código. El `.spec` de Windows tiene la misma carencia. Además, **el modo `pdfa` con «Fusionar» borra datos del PDF existente**. No he probado los instaladores publicados. Los demás problemas están en §9.
 
 ### Vocabulario mínimo
 
@@ -556,8 +556,8 @@ Los umbrales son **criterios de decisión propuestos**, no resultados de las med
 
 No he cambiado nada. Están ordenados por urgencia:
 
-1. **El OCR principal no funciona en un paquete generado con nuestro `.spec`.** El [`.spec`](https://github.com/ferreret/docscan/blob/513395e/build/docscan-linux.spec#L58) incluye el código de RapidOCR, pero no sus modelos ni su `config.yaml`. El paquete de DocScan que generé no contiene ningún `.onnx` (`paquete.sh`). Para ejecutar la prueba, creé otro paquete con el mismo `.spec` y solo cambié el programa inicial, el nombre y la salida por consola. El mismo `OcrService` funciona desde el código y falla en el paquete con `config.yaml does not exist` (`ocr_paquete.sh`). El `.spec` de Windows tampoco los incluye. No he descargado ni probado los instaladores publicados. Con un paso de OCR de RapidOCR, el fallo enviaría la página a revisión.
-2. **El modo `pdfa` no genera PDF/A.** [Solo llama a `scrub()`](https://github.com/ferreret/docscan/blob/513395e/app/services/transfer_service.py#L767), que elimina datos que pueden ser sensibles, entre ellos los metadatos XMP ([F49](#f49)). PDF/A exige una identificación en esos metadatos ([F50](#f50)). Mi prueba (`pdfa.py`) genera la misma estructura con `pdf` y `pdfa`: sin XMP y sin perfil de salida (*OutputIntent*). El responsable de PyMuPDF dijo en 2023 que no convierte a PDF/A ni lo tenía previsto ([F51](#f51)). No es una validación completa, pero la falta de identificación basta para que no cumpla la norma. Si alguien archiva con este modo, **no debe confiar en que sea PDF/A**.
+1. **El OCR principal no funciona en un paquete generado con nuestro `.spec`.** El [`.spec`](https://github.com/ferreret/docscan/blob/513395e/build/docscan-linux.spec#L58) solo incluye una parte de RapidOCR. Faltan sus modelos, su `config.yaml` y los tres submódulos de detección, clasificación y reconocimiento (`modulos_ocr.py`). RapidOCR los carga por nombre con `importlib`, y PyInstaller no los detecta. Por eso **no basta con añadir los modelos y la configuración**. El paquete de DocScan que generé no contiene ningún `.onnx` (`paquete.sh`). Para ejecutar la prueba, creé otro paquete con el mismo `.spec` y solo cambié el programa inicial, el nombre y la salida por consola. El mismo `OcrService` funciona desde el código y falla en el paquete con `config.yaml does not exist` (`ocr_paquete.sh`). El `.spec` de Windows tampoco los incluye. No he descargado ni probado los instaladores publicados. Con un paso de OCR de RapidOCR, el fallo enviaría la página a revisión.
+2. **El modo `pdfa` no genera PDF/A.** [Solo llama a `scrub()`](https://github.com/ferreret/docscan/blob/513395e/app/services/transfer_service.py#L767), que elimina datos que pueden ser sensibles, entre ellos los metadatos XMP ([F49](#f49)). PDF/A exige una identificación en esos metadatos ([F50](#f50)). Mi prueba (`pdfa.py`) genera la misma estructura con `pdf` y `pdfa`: sin XMP y sin perfil de salida (*OutputIntent*). El responsable de PyMuPDF dijo en 2023 que no convierte a PDF/A ni lo tenía previsto ([F51](#f51)). No es una validación completa, pero la falta de identificación basta para que no cumpla la norma. **Además, `scrub()` se aplica al PDF completo.** Al usar «Fusionar» con un PDF de prueba, `pdfa` borró el título, los enlaces y los adjuntos, mientras que `pdf` los conservó (`pdfa_fusion.py`). El texto oculto se mantuvo en esa prueba. Hasta corregirlo, **no hay que usar `pdfa` con «Fusionar» sobre ficheros que se quieran conservar intactos**. Si alguien archiva con este modo, **no debe confiar en que sea PDF/A**.
 3. **El modelo de RapidOCR incluido es chino.** Su lista de caracteres no tiene `ñ`, `ç`, `Á`, `Í`, `Ú`, `Ñ`, `Ç`, `ï`, `¿` ni `¡`. En una hoja de prueba leyó **0 tildes o eñes** y Tesseract con `spa`, **81**. DocScan tampoco envía a RapidOCR el idioma elegido en el paso: [`_run_rapidocr`](https://github.com/ferreret/docscan/blob/513395e/app/services/ocr_service.py#L147) solo recibe la imagen. Los modelos latinos de PP-OCRv5 indican que admiten castellano y catalán ([F52](#f52)), pero hay que probarlos.
 4. **El splash espera 1 s de más** por el orden de `finish()` y `show()` (§5.2). Falta confirmarlo en una pantalla real.
 5. **SQLite puede tener un fallo poco frecuente que corrompe bases de datos en WAL** cuando varias conexiones escriben o consolidan el registro (*checkpoint*) a la vez. Probablemente afecta de la 3.7.0 a la 3.51.2. Está corregido en la 3.51.3, la 3.50.7 y la 3.44.6 ([F53](#f53)). Este entorno y el paquete que generé usan la **3.53.1, ya corregida**. Falta comprobar los publicados: el script de compilación de Python 3.14.8 para Windows descarga la **3.50.4** ([F54](#f54)), pero eso no demuestra qué versión lleva el instalador.
@@ -717,6 +717,7 @@ for i in 1 2 3; do NATIVO=1 "$PY" "$M/worker_mem.py" "$S/hojas" 24; done
 "$PY" "$M/mejoras.py" "$S/hojas"
 "$PY" "$M/ipc.py"
 "$PY" "$M/pdfa.py" "$S/hojas/hoja_000.png"
+"$PY" "$M/pdfa_fusion.py" "$S/hojas/hoja_000.png"
 "$PY" "$M/modelo_ocr.py" "$S/hojas/hoja_000.png"
 ```
 
@@ -725,6 +726,7 @@ for i in 1 2 3; do NATIVO=1 "$PY" "$M/worker_mem.py" "$S/hojas" 24; done
 ```bash
 "$PY" -m PyInstaller build/docscan-linux.spec --distpath "$S/dist" --workpath "$S/pyi-work" --noconfirm
 bash "$M/paquete.sh" "$S/dist/docscan/_internal"
+"$PY" "$M/modulos_ocr.py" "$S/dist/docscan/docscan"
 "$PY" "$M/binario.py" "$S/dist/docscan/docscan" 10
 bash "$M/ocr_paquete.sh" "$S/hojas/hoja_000.png"
 ```
@@ -743,7 +745,7 @@ El primer comando cuenta los días con commits y el segundo, los commits. El ter
 
 ### Comprobación de que las medidas se pueden repetir
 
-El 2026-12-01 extraje los scripts de este documento y ejecuté los pasos 2 y 3 completos en una carpeta nueva. Solo cambié las rutas `REPO` y `S`. Terminaron sin errores. El equipo hacía a la vez otras tareas ligeras, como comprobar enlaces. Después añadí `repos.py`, que ejecuté por separado; el resto de los scripts no cambió.
+El 2026-12-01 extraje los scripts de este documento y ejecuté los pasos 2 y 3 completos en una carpeta nueva. Solo cambié las rutas `REPO` y `S`. Terminaron sin errores. El equipo hacía a la vez otras tareas ligeras, como comprobar enlaces. Después añadí `repos.py`, `modulos_ocr.py` y `pdfa_fusion.py`, que ejecuté por separado; el resto de los scripts no cambió.
 
 | Medida | Informe | Repetición |
 |---|---:|---:|
@@ -1652,6 +1654,25 @@ except Exception as e:
 </details>
 
 <details>
+<summary><code>modulos_ocr.py</code> · Módulos de RapidOCR que faltan en el paquete (§9)</summary>
+
+<!-- fichero: modulos_ocr.py -->
+
+```python
+"""Módulos de RapidOCR instalados que faltan en el paquete. Uso: modulos_ocr.py RUTA/dist/docscan/docscan"""
+import pathlib, sys
+import rapidocr_onnxruntime as r
+from PyInstaller.archive.readers import CArchiveReader
+a = CArchiveReader(sys.argv[1])
+z = set(a.open_embedded_archive(next(n for n in a.toc if n.startswith("PYZ"))).toc)
+base = pathlib.Path(r.__file__).parent
+inst = sorted({".".join(p.relative_to(base.parent).with_suffix("").parts).removesuffix(".__init__") for p in base.rglob("*.py")})
+print("incluidos:", [m for m in inst if m in z]); print("faltan:   ", [m for m in inst if m not in z])
+```
+
+</details>
+
+<details>
 <summary><code>pdfa.py</code> · Marcas de PDF/A (§9)</summary>
 
 <!-- fichero: pdfa.py -->
@@ -1674,6 +1695,32 @@ for modo in ("pdf", "pdfa"):
     raw = tmp.read_bytes(); doc = pymupdf.open(stream=raw, filetype="pdf")
     cat = doc.xref_object(doc.pdf_catalog())
     print(f"{modo:5} pdfaid:part en XMP: {'pdfaid' in (doc.get_xml_metadata() or '') or b'pdfaid' in raw} | OutputIntents: {'OutputIntents' in cat} | XMP presente: {bool(doc.get_xml_metadata())} | catálogo: {' '.join(cat.split())}")
+```
+
+</details>
+
+<details>
+<summary><code>pdfa_fusion.py</code> · Datos que se pierden al fusionar con <code>pdfa</code> (§9)</summary>
+
+<!-- fichero: pdfa_fusion.py -->
+
+```python
+"""¿Qué pierde un PDF existente al ampliarlo con «Fusionar»? Uso: pdfa_fusion.py HOJA.png  (datos sintéticos)"""
+import logging, sys, tempfile
+from pathlib import Path
+import cv2, pymupdf
+from app.services.transfer_service import TransferConfig, TransferService
+logging.disable(logging.CRITICAL)
+im = cv2.imread(sys.argv[1])
+for modo in ("pdf", "pdfa"):
+    d = Path(tempfile.mkdtemp()); orig = d / "x.pdf"
+    doc = pymupdf.open(); p = doc.new_page()
+    p.insert_text((72, 72), "texto visible"); p.insert_text((72, 120), "capa OCR oculta", render_mode=3)
+    p.insert_link({"kind": pymupdf.LINK_URI, "from": pymupdf.Rect(72, 60, 200, 80), "uri": "https://example.com"})
+    doc.embfile_add("adjunto.txt", b"datos"); doc.set_metadata({"title": "Título"}); doc.save(str(orig)); doc.close()
+    TransferService()._write_pdf([im], orig, d / "x.tmp", TransferConfig(mode=modo), True)
+    r = pymupdf.open(stream=(d / "x.tmp").read_bytes(), filetype="pdf")
+    print(f"{modo:5} páginas={len(r)} título={r.metadata.get('title')!r} enlaces={len(r[0].get_links())} adjuntos={r.embfile_count()} texto oculto={'capa OCR' in r[0].get_text()}")
 ```
 
 </details>
