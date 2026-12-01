@@ -25,9 +25,34 @@ log = logging.getLogger(__name__)
 _API_TIMEOUT = 90
 _RATE_LIMIT_RETRIES = 1
 _RATE_LIMIT_DELAY = 2.0
-_DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-4-20250514"
+_DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-5"
 _DEFAULT_OPENAI_MODEL = "gpt-4o"
 _MAX_TOKENS = 8192
+
+# Claude Sonnet 5.5 razona por defecto y ese razonamiento cuenta dentro de
+# max_tokens: con 8192 una App con scripts largos podria llegar cortada. La
+# peticion no usa streaming, asi que la lectura espera la respuesta entera.
+_ANTHROPIC_MAX_TOKENS = 16000
+_ANTHROPIC_EFFORT = "medium"
+_ANTHROPIC_READ_TIMEOUT = 300.0
+_ANTHROPIC_CONNECT_TIMEOUT = 10.0
+
+# Motivos de parada con los que la respuesta no se puede usar: un tool_use
+# cortado propondria una App incompleta como si fuera correcta.
+_ANTHROPIC_STOP_ERRORS = {
+    "max_tokens": (
+        "La respuesta del modelo se ha cortado por longitud y no se ha aplicado "
+        "nada. Divide la peticion en pasos mas pequenos."
+    ),
+    "model_context_window_exceeded": (
+        "La conversacion es demasiado larga para el modelo y no se ha aplicado "
+        "nada. Empieza una nueva conversacion y vuelve a intentarlo."
+    ),
+    "refusal": (
+        "El modelo ha rechazado la peticion y no se ha aplicado nada. "
+        "Prueba a formularla de otra manera."
+    ),
+}
 
 # ---------------------------------------------------------------
 # Tool schemas
@@ -587,7 +612,10 @@ class AiModeAssistantService:
 
             self._client = anthropic.Anthropic(
                 api_key=self._api_key,
-                timeout=_API_TIMEOUT,
+                timeout=anthropic.Timeout(
+                    _ANTHROPIC_READ_TIMEOUT,
+                    connect=_ANTHROPIC_CONNECT_TIMEOUT,
+                ),
             )
         else:
             import openai
@@ -636,12 +664,18 @@ class AiModeAssistantService:
         response = _call_with_retry(
             lambda: client.messages.create(
                 model=self._model,
-                max_tokens=_MAX_TOKENS,
+                max_tokens=_ANTHROPIC_MAX_TOKENS,
+                output_config={"effort": _ANTHROPIC_EFFORT},
                 system=system_prompt,
                 messages=messages,
                 tools=TOOLS,
             )
         )
+
+        stop_error = _ANTHROPIC_STOP_ERRORS.get(response.stop_reason)
+        if stop_error:
+            log.error("Respuesta de Anthropic no utilizable: %s", response.stop_reason)
+            return AiModeResponse(error=stop_error)
 
         tool_calls: list[AiModeToolCall] = []
         text_parts: list[str] = []

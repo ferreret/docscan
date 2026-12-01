@@ -10,6 +10,15 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ### 🐛 Corregido
 
+- **El AI Mode con Anthropic no podía funcionar**: usaba `claude-sonnet-4-20250514`,
+  un modelo que Anthropic retiró el 15 de junio de 2026 (las peticiones devuelven un
+  404) y que no se puede cambiar desde el panel. Ahora usa `claude-sonnet-5-5`. Como
+  este modelo razona antes de responder, se amplían el límite de respuesta (16 000
+  tokens) y la espera máxima de lectura (300 s por intento), y el esfuerzo queda en
+  `medium`. OpenAI no cambia.
+- **Una respuesta de Anthropic cortada o rechazada ya no se propone como un cambio**:
+  el AI Mode no miraba el motivo de parada y podía mostrar una App incompleta como si
+  fuera correcta. Ahora avisa con un error y no propone nada.
 - **Un destino que empieza por `~` ya no acaba en una carpeta llamada `~`.** Con
   `~/Documents/docscan/export/`, la transferencia terminaba como correcta, pero los
   ficheros quedaban en una carpeta `~` dentro del directorio de trabajo. Ahora `~` es
