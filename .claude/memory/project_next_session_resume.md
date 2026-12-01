@@ -1,6 +1,6 @@
 ---
 name: next-session-resume
-description: "Punto de retoma de DocScan. 2026-12-01: v0.1.12 publicada (PR #15 AI Mode con claude-sonnet-5-5, #16 destino con ~, #17 destinos relativos rechazados). 2026-11-04: v0.1.11 publicada; deuda de revisión mergeada (PR #12); lote 4 (PR #13) y relocalización USB (PR #14) mergeados. 2026-11-03: DR-M160 funcionando en Ubuntu; v0.1.10 publicada (escáner SANE + actualizador AppImage); siguiente: escáner en Windows, eCAP, deuda de revisión."
+description: "Punto de retoma de DocScan. Cierre del 2026-12-01: v0.1.12 publicada y PR #18-#25 en main SIN publicar (OCR en paquetes, PDF/A, Configurador, PDF por página, DPI, «Fusionar»); siguiente: la tarjeta «Que guardar no borre configuración ilegible». 2026-11-04: v0.1.11 publicada; deuda de revisión mergeada (PR #12); lote 4 (PR #13) y relocalización USB (PR #14) mergeados. 2026-11-03: DR-M160 funcionando en Ubuntu; v0.1.10 publicada (escáner SANE + actualizador AppImage); siguiente: escáner en Windows, eCAP, deuda de revisión."
 metadata:
   node_type: memory
   type: project
@@ -8,9 +8,57 @@ metadata:
   modified: 2026-10-27T09:52:10.312Z
 ---
 
-# Punto de retoma — tras la sesión del 2026-10-27
+# Punto de retoma — cierre del 2026-12-01
 
-## Estado
+## Empezar por aquí (cierre del 2026-12-01)
+
+`main` = `fef81e4` más el cierre (informe y memoria), **sin PR abiertos**. Publicada: **v0.1.12**;
+**los PR #18-#25 no están en ninguna release**. Informe: última parte de `docs/progreso_2026-12-01.md`.
+**2310 tests** con veraPDF (2307 y 3 omitidos sin él). Al cerrar, el CI de `main` en `fef81e4` seguía en
+marcha (Docs, en verde): **mirarlo al retomar**.
+
+| PR | Qué cambió |
+|---|---|
+| #18 | RapidOCR completo en los paquetes y `--check-ocr` en la release (Windows sin probar) |
+| #19 | PDF/A, ver [[project-pdfa]] |
+| #20, #21 | Abrir y guardar en el Configurador ya no cambia la transferencia |
+| #23 | Se rechazan las opciones con un valor desconocido (decisión de Nicolás). **Las vacías o `null` se quedan como están** (otra decisión suya) |
+| #22, #24 | PDF por página con el tamaño del papel, y DPI reales por página |
+| #25 | «Fusionar» en el modo `pdf`, ver [[project-pdfa]] |
+
+**Siguiente, en orden:**
+1. Tarjeta **«Que guardar no borre configuración ilegible»**. Está sin iniciar en la sesión «El Configurador
+   pierde opciones de transferencia» y caduca una semana después de proponerse (hacia el 2026-12-08).
+   `tab_pipeline.py` deja `_steps = []` si `deserialize` falla (JSON ilegible o paso desconocido) y
+   `apply_to` guarda esa lista vacía: **se pierde el pipeline**. Confirmado leyendo el código, sin
+   reproducirlo. Hasta que se arregle, no guardar esas Apps. Nicolás decide antes de tocar código; la
+   propuesta es desactivar «Guardar» y explicar el motivo, como el código de FlexibarNET10. El
+   2026-12-01 le pregunté si la iniciaba y lo dejó para el día siguiente: **no está aprobada**.
+2. **OCR en castellano y catalán**: Nicolás tiene que autorizar las descargas en la sesión «Hacer que el OCR
+   funcione en los paquetes» (`rapidocr` 3.10.0, 27,3 MB y dependencias, y un modelo latino de unos 8 MB).
+   Según esa sesión, Tesseract falla con `es` (valor por defecto) y con `ca`.
+3. **`--direct-mode` no puede escanear**: `main.py:152` llama a `scanner.scan()`, que no existe (es
+   `acquire`). Visto en el código, sin ejecutarlo. Sin tarjeta.
+4. Antes de publicar: probar los paquetes, el AppImage, el instalador de Windows y `--check-ocr` en la
+   release. En Windows, validar PDF/A con veraPDF y probar «Fusionar», sobre todo con ficheros de solo
+   lectura. Sin probar: carpetas de red, DR-M160 con DPI reales, ventana del Workbench, documentos
+   reales y firmas digitales en los visores.
+5. **Rust: hoy no compensa** (`docs/investigacion_rust_2026-12-01.md`). Propone una prueba de páginas en
+   paralelo en Python (5 días como máximo): sin empezar ni decidir.
+6. De antes: AI Mode real con scripts y sin destino, transferencia a mano en el Workbench,
+   actualizador de Linux hasta la v0.1.12, DR-M160 por TWAIN, aviso de destino no válido en el
+   Configurador, lote 5, eCAP y resto del lote 6.
+
+**Sesiones:** al cerrar, ninguna de las 8 trabajaba. No se archivó ninguna ni se borraron ramas o worktrees
+(Nicolás no lo ha pedido). Antes de archivar, mirar si tienen tarjetas sin iniciar.
+**Merges:** se consulta cada uno con Nicolás. `CLEAN` no basta, porque `main` no exige checks:
+`lint-and-test` tiene que existir y todos los checks tienen que estar en verde. Se usa
+`--match-head-commit` y después se comprueba que `main` sea idéntico al commit probado. Para los avisos
+de secretos, ver [[reference-gitguardian]].
+**Entorno:** `pikepdf[pdfa]` ya está en el `.venv` de minis-nick-linux. En los demás equipos hay que
+instalar `requirements-dev.txt`.
+
+## Estado a 2026-10-27 (histórico)
 
 - `main` = **v0.1.8** publicada el 2026-10-27 (commit `0ba7fbb`, tag `v0.1.8`; binario
   Linux validado en local contra copia de BD real: migra b4e2a7c9d1f3 → f3a8c1d72b95 con
@@ -26,7 +74,7 @@ metadata:
   vacío con ese nombre en la raíz del repo; arreglado (7991c0c). Si vuelve a aparecer,
   es otra cosa.
 
-## Siguiente (en orden)
+## Sesiones anteriores
 
 **Sesión del 2026-12-01 — v0.1.12 publicada** (commit `513395e`, tag `v0.1.12`; informe
 `docs/progreso_2026-12-01.md`; PR #15 y #16 en el punto 0). 1480 tests; binario Linux validado en
@@ -37,13 +85,6 @@ absolutas, también de red, o con `~`; en Linux tampoco vale `W:\`. También en 
 transfieren por script si el destino no está vacío (más estricto que Flexibar). El Configurador aún
 deja guardar un destino relativo: falla al transferir. `tools/seed_apps_arnau.py` usa `W:\` por
 defecto: en Linux hay que pasarle `--export-base`.
-**En curso en otra sesión**: investigar si DocScan podría pasarse a Rust (sin decisión; informe previsto
-en `docs/investigacion_rust_2026-12-01.md`).
-Siguiente: (1) probar el AI Mode real con scripts y sin indicar destino, y una transferencia a mano
-desde el Workbench; (2) actualizador de Linux hasta la v0.1.12; (3) Windows: instalador, destinos y
-DR-M160 por TWAIN; (4) valorar que el Configurador avise del destino no válido; (5) lote 5; (6) eCAP;
-(7) resto del lote 6.
-
 **Sesión del 2026-11-03 — escáner DR-M160 conectado y funcionando** (ver
 [[reference-dr-m160-sane]]). DocScan escanea las 5 hojas del Arnau y lee bien los
 códigos. **Mergeado en main** (PR #11, merge `85f5c9b`, rama borrada):
