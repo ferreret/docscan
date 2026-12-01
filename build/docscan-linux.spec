@@ -25,6 +25,8 @@ a = Analysis(
         (str(ROOT / "resources"), "resources"),
         (str(ROOT / "alembic"), "alembic"),
         (str(ROOT / "alembic.ini"), "."),
+        # OCR: config.yaml y modelos .onnx de RapidOCR
+        *collect_data_files("rapidocr_onnxruntime"),
         # PDF/A: perfil sRGB, esquemas y reglas de pikepdf, y los esquemas
         # JSON con los que los comprueba
         *collect_data_files("pikepdf"),
@@ -68,8 +70,10 @@ a = Analysis(
         "app.services.notification_service",
         "app.services.app_export_service",
         "app.services.image_lib",
-        # OCR
-        "rapidocr_onnxruntime",
+        # OCR. RapidOCR importa sus etapas (detección, orientación y
+        # reconocimiento) por el nombre que lee de config.yaml: el análisis
+        # estático no las ve, ni tampoco pyclipper y shapely, que usan ellas.
+        *collect_submodules("rapidocr_onnxruntime"),
         "pytesseract",
         # Barcode
         "pyzbar",

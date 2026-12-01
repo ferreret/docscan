@@ -57,6 +57,16 @@ jobs:
       - name: Build with PyInstaller
         run: pyinstaller build/docscan-linux.spec
 
+      # Un paquete al que le falten los datos o los módulos de RapidOCR
+      # arranca bien, pero su OCR falla en todas las páginas.
+      - name: Check OCR inside the package
+        timeout-minutes: 5
+        run: |
+          status=0
+          dist/docscan/docscan --check-ocr ocr-check.txt || status=$?
+          cat ocr-check.txt || true
+          exit $status
+
       - name: Build AppImage
         run: |
           pip install appimage-builder
@@ -96,6 +106,17 @@ jobs:
 
       - name: Build with PyInstaller
         run: pyinstaller build/docscan-windows.spec
+
+      # El .exe no tiene consola: hay que esperar al proceso y leer su
+      # resultado del fichero. Si se queda en un diálogo de error, lo corta
+      # timeout-minutes.
+      - name: Check OCR inside the package
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist/docscan/DocScan Studio.exe" -ArgumentList "--check-ocr", "ocr-check.txt" -Wait -PassThru
+          if (Test-Path ocr-check.txt) { Get-Content ocr-check.txt }
+          if ($p.ExitCode -ne 0) { Write-Error "El OCR falla dentro del paquete (código $($p.ExitCode))"; exit 1 }
 
       - name: Update Inno Setup version
         shell: pwsh
