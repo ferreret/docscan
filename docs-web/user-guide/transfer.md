@@ -45,6 +45,31 @@ Copia los ficheros procesados a una carpeta de destino con patrón de nombres co
 | `tiff` | TIFF multipágina, por lote o por documento |
 | `csv` | Un CSV con los campos de indexación |
 
+### Opciones con un valor desconocido
+
+Una App importada o editada a mano puede traer un valor que DocScan no conoce,
+como `skip` en *Si ya existe*. La transferencia **falla sin escribir nada** y dice
+qué opción es y qué valor tiene. Se comprueba el *Modo* y, si influyen en esa
+transferencia, estas opciones:
+
+| Opción | Clave | Valores | Cuándo se comprueba |
+|--------|-------|---------|---------------------|
+| Agrupación | `grouping` | `batch`, `document` | `pdf` y `tiff` |
+| Página separadora | `separator_page` | `include`, `exclude` | `folder`, `pdf` y `tiff` |
+| Nombre por | `name_mode` | `pattern`, `script` | `folder`, `pdf` y `tiff` |
+| Si ya existe | `collision_policy` | `suffix`, `overwrite`, `merge` | `folder`, `pdf` y `tiff` |
+| Color | `output_color_mode` | `color`, `grayscale`, `bw` | `pdf`, `tiff` y, si se convierte el formato, `folder` |
+| Compresión TIFF | `output_tiff_compression` | `lzw`, `zip`, `none`, `group4` | `tiff` y, si se escribe un TIFF comprimido, `folder` |
+
+Los valores tienen que ser exactos: `Script`, con mayúscula, no vale. Si la opción
+está vacía o es `null`, no se rechaza.
+
+Para corregirlo, elige otro valor en la pestaña Transferencia del Configurador y
+guarda la App. *Color* no se ve en el modo `pdf`, y *Compresión TIFF* no siempre
+se ve en `folder`: cambia el modo a `tiff`, elige el valor y vuelve a poner el
+modo anterior. Con la transferencia estándar desactivada no se comprueba nada
+de esto.
+
 ### Imágenes de salida
 
 En el modo `folder`, el grupo «Imágenes de salida» convierte cada página al
@@ -60,6 +85,11 @@ transferirla:
 
 También se pueden cambiar los DPI y el color (original, gris o B/N). Para un PDF
 multipágina o para PDF/A, usa el modo `pdf`.
+
+En B/N, los grises por encima del umbral salen blancos y los demás, negros. El
+umbral es 128 y no tiene control en el Configurador: se cambia con el AI Mode
+(`output_bw_threshold`, de 0 a 255). No es el umbral de la pestaña Imagen, que se
+aplica al guardar las páginas del lote.
 
 Al cambiar los DPI, la imagen se redimensiona desde los que tiene guardados. Si
 faltan o no son fiables, se suponen 300, tanto en este modo como en `pdf` y `tiff`.

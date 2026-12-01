@@ -2,14 +2,23 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
+from typing import Any
 
+import numpy as np
 import pytest
+from PIL import Image
 from PySide6.QtCore import QModelIndex, Qt
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
-from app.db.database import Base
+from app.db.database import (
+    Base,
+    create_db_engine,
+    create_tables,
+    get_session_factory,
+)
 from app.models.application import Application
 from app.models.batch import Batch  # noqa: F401
 from app.models.page import Page  # noqa: F401
@@ -24,6 +33,11 @@ from app.pipeline.steps import (
 )
 from app.pipeline.serializer import serialize
 from app.services.ai_mode_assistant import _APP_CONFIG_PROPERTIES
+from app.services.transfer_service import (
+    TransferConfig,
+    TransferService,
+    parse_transfer_config,
+)
 from app.ui.configurator.app_configurator import AppConfigurator
 from app.ui.configurator.tabs.tab_general import GeneralTab
 from app.ui.configurator.tabs.tab_pipeline import PipelineTab, _step_display_text
@@ -680,6 +694,283 @@ class TestTransferTab:
 
 
 # ------------------------------------------------------------------
+# Tab Transfer: abrir y guardar sin tocar nada
+# ------------------------------------------------------------------
+
+NAME_SCRIPT = "def file_name(page, document, batch, app):\n    return 'x'\n"
+
+
+def _open_and_save(qtbot, transfer: dict[str, Any]) -> dict[str, Any]:
+    """Abre la pestaña, guarda sin tocar nada y devuelve lo guardado."""
+    app = Application(name="App", transfer_json=json.dumps(transfer))
+    tab = TransferTab(app)
+    qtbot.addWidget(tab)
+    tab.apply_to(app)
+    return json.loads(app.transfer_json)
+
+
+def _effective(transfer: dict[str, Any]) -> TransferConfig:
+    """La configuración que usa la transferencia."""
+    return parse_transfer_config(json.dumps(transfer))
+
+
+def _other_value(field: dataclasses.Field) -> Any:
+    """Un valor distinto del de fábrica (en las listas de opciones, desconocido)."""
+    default = getattr(TransferConfig(), field.name)
+    match default:
+        case bool():
+            return not default
+        case int():
+            return default + 1
+        case str():
+            return f"{default}_otro"
+        case list():
+            return ["Apellidos, nombre", "ref"]
+    pytest.fail(f"Añade aquí un valor de prueba para '{field.name}'")
+
+
+def _ai_mode_values() -> list[tuple[str, Any]]:
+    """Las opciones, los límites y los booleanos del esquema del AI Mode."""
+    values: list[tuple[str, Any]] = []
+    for key, spec in _APP_CONFIG_PROPERTIES["transfer"]["properties"].items():
+        options = list(spec.get("enum", []))
+        options += [spec[limit] for limit in ("minimum", "maximum") if limit in spec]
+        if spec["type"] == "boolean":
+            options += [True, False]
+        values += [(key, option) for option in options]
+    return values
+
+
+class TestTransferTabSinTocarNada:
+    """Abrir y guardar no cambia la configuración de transferencia."""
+
+    @pytest.mark.parametrize(
+        "field", dataclasses.fields(TransferConfig), ids=lambda field: field.name
+    )
+    def test_conserva_cada_clave_de_transfer_config(self, qtbot, field):
+        """Sale de TransferConfig: una clave nueva entra sola en la prueba."""
+        transfer = {field.name: _other_value(field)}
+        assert _effective(transfer) != TransferConfig()
+
+        saved = _open_and_save(qtbot, transfer)
+        assert saved[field.name] == transfer[field.name]
+        assert _effective(saved) == _effective(transfer)
+
+    def test_conserva_todas_las_claves_a_la_vez(self, qtbot):
+        transfer = {f.name: _other_value(f) for f in dataclasses.fields(TransferConfig)}
+        saved = _open_and_save(qtbot, transfer)
+        assert saved == transfer
+        assert _open_and_save(qtbot, saved) == transfer
+
+    @pytest.mark.parametrize(("key", "value"), _ai_mode_values())
+    def test_conserva_lo_que_puede_elegir_el_ai_mode(self, qtbot, key, value):
+        saved = _open_and_save(qtbot, {key: value})
+        assert saved[key] == value
+        assert _effective(saved) == _effective({key: value})
+
+    @pytest.mark.parametrize(
+        ("key", "value"),
+        [
+            # Desconocidos: la transferencia rechaza el modo y acepta los demás
+            ("mode", "ftp"),
+            ("grouping", "page"),
+            ("separator_page", "keep"),
+            ("name_mode", "Script"),
+            ("collision_policy", "skip"),
+            ("output_color_mode", "sepia"),
+            ("output_tiff_compression", "jpeg"),
+            # Vacíos y nulos
+            ("mode", ""),
+            ("mode", None),
+            ("grouping", None),
+            ("separator_page", None),
+            ("name_mode", None),
+            ("collision_policy", ""),
+            ("output_color_mode", None),
+            ("output_tiff_compression", None),
+            ("destination", None),
+            ("csv_separator", None),
+            ("file_name_script", None),
+            # Fuera del rango del control
+            ("output_dpi", 2400),
+            ("output_dpi", -1),
+            ("pdf_dpi", 50),
+            ("pdf_dpi", 1200),
+            ("output_jpeg_quality", 0),
+            ("output_jpeg_quality", 150),
+            ("pdf_jpeg_quality", 0),
+            ("output_png_compression", 12),
+            # El control no lo puede mostrar tal cual
+            ("pdf_dpi", 300.7),
+            ("destination", "/salida "),
+            ("filename_pattern", " {batch_id}"),
+            ("csv_fields", ["Apellidos, nombre", "ref"]),
+            ("csv_fields", [" ref ", ""]),
+            ("file_name_script", "x = 'a\u00a0b'\r\ny = 1\r\n"),
+            # Claves que no son de TransferConfig: las leen los scripts
+            ("clave_propia", {"ruta": ["a", 1]}),
+        ],
+    )
+    def test_conserva_los_valores_que_no_se_esperan(self, qtbot, key, value):
+        saved = _open_and_save(qtbot, {key: value})
+        assert saved[key] == value
+        assert type(saved[key]) is type(value)
+        assert _effective(saved) == _effective({key: value})
+
+    @pytest.mark.parametrize("name_mode", ["", None])
+    def test_name_mode_vacio_sigue_usando_el_patron(self, qtbot, name_mode):
+        """Guardar lo pasaba a «script» y cambiaban los nombres de los ficheros."""
+        transfer = {"name_mode": name_mode, "file_name_script": NAME_SCRIPT}
+        assert _effective(transfer).name_mode != "script"
+        assert _open_and_save(qtbot, transfer)["name_mode"] == name_mode
+
+    def test_app_antigua_con_script_de_nombre_sigue_usando_el_script(self, qtbot):
+        saved = _open_and_save(qtbot, {"file_name_script": NAME_SCRIPT})
+        assert saved["name_mode"] == "script"
+        assert saved["file_name_script"] == NAME_SCRIPT
+
+    @pytest.mark.parametrize("transfer_json", ["", "{}"])
+    def test_lo_que_falta_se_guarda_con_el_valor_de_fabrica(self, qtbot, transfer_json):
+        app = Application(name="App", transfer_json=transfer_json)
+        tab = TransferTab(app)
+        qtbot.addWidget(tab)
+        tab.apply_to(app)
+        assert parse_transfer_config(app.transfer_json) == TransferConfig()
+        saved = json.loads(app.transfer_json)
+        assert saved["csv_separator"] == ";"  # también para app.transfer_config
+
+
+class TestTransferTabCambios:
+    """Lo que se conserva se ve, y lo que cambia el usuario se guarda."""
+
+    @staticmethod
+    def _tab(qtbot, transfer: dict[str, Any]) -> tuple[Application, TransferTab]:
+        app = Application(name="App", transfer_json=json.dumps(transfer))
+        tab = TransferTab(app)
+        qtbot.addWidget(tab)
+        return app, tab
+
+    @pytest.mark.parametrize(
+        ("key", "combo_name", "stored", "shown", "chosen"),
+        [
+            ("mode", "_mode_combo", "ftp", "ftp", "folder"),
+            ("mode", "_mode_combo", None, "null", "folder"),
+            ("grouping", "_grouping_combo", "page", "page", "batch"),
+            ("separator_page", "_separator_page_combo", "keep", "keep", "include"),
+            ("name_mode", "_name_mode_combo", "Script", "Script", "pattern"),
+            ("collision_policy", "_collision_combo", "skip", "skip", "suffix"),
+            ("output_color_mode", "_out_color_combo", "color", "color", ""),
+            ("output_tiff_compression", "_out_tiff_comp", "jpeg", "jpeg", "lzw"),
+        ],
+    )
+    def test_el_valor_que_no_esta_en_la_lista_se_ve_y_se_puede_cambiar(
+        self, qtbot, key, combo_name, stored, shown, chosen
+    ):
+        app, tab = self._tab(qtbot, {key: stored})
+        combo = getattr(tab, combo_name)
+        assert combo.currentText() == shown
+
+        combo.setCurrentIndex(0)
+        tab.apply_to(app)
+        assert json.loads(app.transfer_json)[key] == chosen
+
+    @pytest.mark.parametrize(
+        ("key", "spin_name", "stored", "limit"),
+        [
+            ("output_dpi", "_out_dpi_spin", 2400, 1200),
+            ("pdf_dpi", "_pdf_dpi", 1200, 600),
+            ("pdf_dpi", "_pdf_dpi", 50, 72),
+            ("output_jpeg_quality", "_out_quality_spin", 150, 100),
+            ("pdf_jpeg_quality", "_pdf_jpeg_quality_spin", 0, 1),
+            ("output_png_compression", "_out_png_comp", 12, 9),
+        ],
+    )
+    def test_el_numero_fuera_de_rango_se_ve_y_se_puede_cambiar(
+        self, qtbot, key, spin_name, stored, limit
+    ):
+        """Si se viera el límite, no habría forma de elegirlo."""
+        app, tab = self._tab(qtbot, {key: stored})
+        spin = getattr(tab, spin_name)
+        assert spin.value() == stored
+
+        spin.setValue(limit)
+        tab.apply_to(app)
+        assert json.loads(app.transfer_json)[key] == limit
+
+    def test_cada_control_guarda_su_cambio(self, qtbot):
+        """Y solo el suyo: el umbral y las claves ajenas siguen igual."""
+        app, tab = self._tab(qtbot, {"output_bw_threshold": 90, "propia": "x"})
+        tab._enabled_check.setChecked(False)
+        tab._mode_combo.setCurrentText("tiff")
+        tab._dest_edit.setText(" /nueva ")
+        tab._pattern_edit.setText(" {page_index} ")
+        tab._name_mode_combo.setCurrentIndex(1)
+        tab._name_script_edit.setPlainText(NAME_SCRIPT)
+        tab._grouping_combo.setCurrentIndex(1)
+        tab._separator_page_combo.setCurrentIndex(1)
+        tab._subdirs.setChecked(False)
+        tab._metadata.setChecked(True)
+        tab._collision_combo.setCurrentIndex(2)
+        tab._out_format_combo.setCurrentText("png")
+        tab._out_dpi_spin.setValue(150)
+        tab._out_color_combo.setCurrentText("bw")
+        tab._out_quality_spin.setValue(50)
+        tab._out_tiff_comp.setCurrentText("group4")
+        tab._out_png_comp.setValue(1)
+        tab._pdf_dpi.setValue(300)
+        tab._pdf_jpeg_quality_spin.setValue(40)
+        tab._pdf_conformance_combo.setCurrentIndex(1)
+        tab._csv_sep.setText(",")
+        tab._csv_fields_edit.setText(" ref , tipo,")
+        tab.apply_to(app)
+
+        saved = json.loads(app.transfer_json)
+        assert saved == {
+            "output_bw_threshold": 90,
+            "propia": "x",
+            "standard_enabled": False,
+            "mode": "tiff",
+            "destination": "/nueva",
+            "filename_pattern": "{page_index}",
+            "name_mode": "script",
+            "file_name_script": NAME_SCRIPT,
+            "grouping": "document",
+            "separator_page": "exclude",
+            "create_subdirs": False,
+            "include_metadata": True,
+            "collision_policy": "merge",
+            "output_format": "png",
+            "output_dpi": 150,
+            "output_color_mode": "bw",
+            "output_jpeg_quality": 50,
+            "output_tiff_compression": "group4",
+            "output_png_compression": 1,
+            "pdf_dpi": 300,
+            "pdf_jpeg_quality": 40,
+            "pdf_conformance": "PdfA1b",
+            "csv_separator": ",",
+            "csv_fields": ["ref", "tipo"],
+        }
+
+    def test_se_puede_quitar_el_espacio_del_destino(self, qtbot):
+        app, tab = self._tab(qtbot, {"destination": "/salida "})
+        assert tab._dest_edit.text() == "/salida "
+        tab._dest_edit.setText("/salida")
+        tab.apply_to(app)
+        assert json.loads(app.transfer_json)["destination"] == "/salida"
+
+    def test_guardar_dos_veces_desde_el_mismo_dialogo(self, qtbot):
+        """Si un script no compila, el diálogo sigue abierto y se guarda otra vez."""
+        app, tab = self._tab(qtbot, {"collision_policy": "skip", "pdf_dpi": 300})
+        tab._pdf_dpi.setValue(150)
+        tab.apply_to(app)
+        tab._pdf_dpi.setValue(300)
+        tab.apply_to(app)
+        saved = json.loads(app.transfer_json)
+        assert (saved["collision_policy"], saved["pdf_dpi"]) == ("skip", 300)
+
+
+# ------------------------------------------------------------------
 # Step Dialogs
 # ------------------------------------------------------------------
 
@@ -1102,6 +1393,56 @@ class TestAppConfigurator:
         with session_factory() as session:
             saved = json.loads(session.get(Application, app.id).transfer_json)
         assert {key: saved[key] for key in transfer} == transfer
+
+    @pytest.mark.parametrize(
+        "salida", [{"mode": "folder", "output_format": "png"}, {"mode": "tiff"}]
+    )
+    def test_abrir_y_guardar_conserva_el_umbral_de_blanco_y_negro(
+        self, qtbot, tmp_path, salida
+    ):
+        """De la BD a los ficheros: con 128, el gris 110 saldría negro."""
+        transfer = {
+            **salida,
+            "destination": str(tmp_path / "salida"),
+            "filename_pattern": "pagina",
+            "create_subdirs": False,
+            "output_color_mode": "bw",
+            "output_bw_threshold": 90,
+        }
+        engine = create_db_engine(tmp_path / "docscan.db")
+        create_tables(engine)
+        session_factory = get_session_factory(engine)
+        try:
+            with session_factory() as session:
+                app = Application(name="B/N", transfer_json=json.dumps(transfer))
+                session.add(app)
+                session.commit()
+                session.refresh(app)
+                session.expunge(app)
+
+            dialog = AppConfigurator(app, session_factory)
+            qtbot.addWidget(dialog)
+            dialog._on_save()
+            assert dialog.result() == AppConfigurator.DialogCode.Accepted
+
+            with session_factory() as session:
+                stored = session.get(Application, app.id).transfer_json
+        finally:
+            engine.dispose()
+        saved = json.loads(stored)
+        assert {key: saved[key] for key in transfer} == transfer
+
+        page = tmp_path / "pagina.png"
+        Image.fromarray(np.array([[60, 110, 200]], dtype=np.uint8)).save(page)
+        result = TransferService().transfer(
+            [{"image_path": str(page), "page_index": 0, "fields": {}}],
+            parse_transfer_config(stored),
+            batch_id=1,
+        )
+        assert result.success, result.errors
+        [output] = (tmp_path / "salida").iterdir()
+        with Image.open(output) as image:
+            assert np.array(image.convert("L")).tolist() == [[0, 255, 255]]
 
     def test_no_guarda_si_un_evento_no_compila(
         self, qtbot, sample_app, session_factory
