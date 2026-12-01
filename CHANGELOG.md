@@ -12,9 +12,15 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 > - **Apps con el modo `pdfa`**: pasan solas al modo `pdf` con conformidad PDF/A-2b.
 >   Los ficheros exportados hasta la v0.1.12 **no son PDF/A**; si los necesitas en ese
 >   formato, hay que volver a exportarlos.
-> - **Con «Fusionar»**, la transferencia **falla** si el PDF existente no se puede
->   validar como PDF/A (fuentes sin incrustar, formularios, adjuntos…). El fichero
->   queda como estaba.
+> - **Con «Fusionar» y PDF/A**, la transferencia **falla** si el PDF existente no se
+>   puede validar como PDF/A (fuentes sin incrustar, formularios, adjuntos…) **o está
+>   protegido**, aunque se abra sin contraseña. El fichero queda como estaba. El error
+>   explica cómo seguir.
+> - **Con «Fusionar» en el modo `pdf`**, con o sin PDF/A, la transferencia **falla** si
+>   se detectan daños en el PDF existente. Hasta la v0.1.12 terminaba bien: los PDF
+>   dañados se sustituían por otros con páginas de menos o vacías, y los protegidos
+>   quedaban sin protección. **DocScan no puede recuperar lo que se perdió**: si
+>   ampliaste PDF así, compáralos con una copia.
 > - **Apps con un PDF por página** (modo `folder` con formato `pdf`, que hasta ahora
 >   solo se podía elegir con el AI Mode) **o con un formato que no estaba en la lista**,
 >   como `jpeg` o `bmp`: si se guardaron en el Configurador, el formato pasó a
@@ -91,6 +97,23 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
   algo falla después, la transferencia devuelve el PDF a su contenido anterior. No se
   amplían los PDF que piden contraseña para abrirlos ni los que tienen daños
   detectables: MuPDF los repara sin avisar y puede perder contenido.
+- **«Fusionar» en el modo `pdf` ya no estropea el PDF existente**, por lote ni por
+  documento. Lo reescribía entero y daba la transferencia por buena. Ahora amplía igual
+  que el PDF por página:
+  - **Protección**: un PDF que solo tenía restricciones del propietario quedaba sin
+    cifrar. Sin PDF/A, ahora conserva el cifrado, las claves y las restricciones. Con
+    PDF/A, que no admite cifrado, la transferencia falla, porque DocScan no quita la
+    protección.
+  - **PDF dañados**: uno truncado a la mitad se sustituía por otro con las páginas 2 y
+    3 vacías, y con un objeto roto podía faltar una página. Ahora se rechazan los que
+    MuPDF tiene que reparar y, en los demás, no se reescribe lo que ya tenían.
+    Con PDF/A, que sí reescribe el fichero, también se rechazan los daños que solo
+    detecta qpdf: con uno de ellos salía un PDF/A conforme con 2 páginas en lugar de 4.
+  - **Permisos**: un PDF privado pasaba a tener los permisos por defecto y podían
+    leerlo otros usuarios. Ahora conserva los suyos. Los scripts y el PDF por página
+    ya pueden ampliar un PDF de solo lectura en Linux.
+  - **Errores**: los motivos del rechazo PDF/A ya no muestran la ruta de los ficheros
+    provisionales, sino el nombre del fichero final.
 - **Al cambiar los DPI de salida, la imagen ya no se amplía ni se remuestrea sin
   motivo**, en los modos `folder`, `pdf` y `tiff`. Con 300 DPI, un PNG o un JPG sin ese
   dato pasaba de 2480 a 10333 píxeles de ancho. Un PNG que ya estaba a 300, de 2480 a

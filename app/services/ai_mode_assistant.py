@@ -451,6 +451,7 @@ Controls how pages are exported. Two mechanisms: standard transfer (config-based
   - "suffix": add numeric suffix (file_1.tiff, file_2.tiff…)
   - "overwrite": replace existing file
   - "merge": append as new page to existing multi-page TIFF or PDF. For JPG/PNG falls back to suffix.
+    If an existing PDF is damaged or needs a password to open, the transfer FAILS and the file stays as it was.
 - include_metadata (bool, default false): Write .json metadata files alongside images
 - output_format: "" (keep original), "tiff", "png", "jpg" — format conversion on export
 - output_dpi: 0 (keep original) or target DPI
@@ -468,6 +469,7 @@ Controls how pages are exported. Two mechanisms: standard transfer (config-based
   - "PdfA1b": PDF/A-1b. Use it when the customer asks for that level by name.
   - "PdfA2b": PDF/A-2b. More flexible when appending to existing files.
   If the result does not conform, the transfer FAILS: it never delivers a regular PDF instead.
+  With "merge" it also FAILS if the existing PDF is protected, even if it opens without a password: PDF/A forbids encryption and DocScan never removes it.
   Only for mode "pdf". With mode "folder" and output_format "pdf" the transfer fails.
   Apps saved with the old mode "pdfa" mean mode "pdf" + pdf_conformance "PdfA2b": never write "pdfa".
   Files that scripts create with ImageLib do NOT get this level.

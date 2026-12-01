@@ -19,7 +19,6 @@ from collections.abc import Callable
 from typing import Any, NamedTuple
 
 import numpy as np
-import pymupdf
 
 from app.models.document import LogicalDocument, split_documents
 from app.services.output_journal import OutputJournal
@@ -907,21 +906,10 @@ class TransferService:
                 source_dpi = int(ImageLib.get_dpi(src)[0] or 0)
             images.append(self._apply_output_transforms(loaded[0], src, config))
 
-        tmp = path.with_name(f".{path.name}.tmp")
-        try:
-            if config.mode == "tiff":
-                existing = ImageLib.load(str(path)) if append else []
-                ImageLib.merge_to_tiff(
-                    existing + images,
-                    tmp,
-                    compression=config.output_tiff_compression,
-                    dpi=config.output_dpi or source_dpi or None,
-                )
-            else:
-                self._write_pdf(images, path, tmp, config, append)
-            tmp.replace(path)
-        finally:
-            tmp.unlink(missing_ok=True)
+        if config.mode == "tiff":
+            self._write_tiff(images, path, config, append, source_dpi)
+        else:
+            self._write_pdf(images, path, config, append)
         log.info(
             "%s: %d página(s) %s",
             path,
@@ -930,44 +918,55 @@ class TransferService:
         )
         return len(images)
 
+    def _write_tiff(
+        self,
+        images: list[np.ndarray],
+        path: Path,
+        config: TransferConfig,
+        append: bool,
+        source_dpi: int,
+    ) -> None:
+        """Escribe las imágenes en un TIFF, detrás de las de ``path`` si ``append``."""
+        from app.services.image_lib import ImageLib
+
+        tmp = path.with_name(f".{path.name}.tmp")
+        try:
+            existing = ImageLib.load(str(path)) if append else []
+            ImageLib.merge_to_tiff(
+                existing + images,
+                tmp,
+                compression=config.output_tiff_compression,
+                dpi=config.output_dpi or source_dpi or None,
+            )
+            tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
     def _write_pdf(
         self,
         images: list[np.ndarray],
         path: Path,
-        tmp: Path,
         config: TransferConfig,
         append: bool,
     ) -> None:
-        """Escribe las imágenes en un PDF (ampliando ``path`` si ``append``).
+        """Escribe las imágenes en un PDF, o amplía ``path`` si ``append``.
 
         Con conformidad PDF/A se convierte el fichero entero, también al
-        ampliarlo. ``tmp`` solo se escribe si el resultado es conforme.
+        ampliarlo. ``path`` solo cambia si el resultado es conforme.
         """
-        from app.services.image_lib import add_pdf_page
+        from app.services.image_lib import write_pdf
 
-        to_pdfa = config.pdf_conformance != NO_CONFORMANCE
-        # Sin terminar en .pdf: un programa que vigile la carpeta de destino
-        # podría recoger este PDF, que aún no es PDF/A (en Windows, el punto
-        # inicial no oculta el fichero).
-        plain = path.with_name(f".{path.name}.src.tmp") if to_pdfa else tmp
-        try:
-            doc = pymupdf.open(str(path)) if append else pymupdf.open()
-            try:
-                for img in images:
-                    add_pdf_page(
-                        doc,
-                        img,
-                        dpi=config.pdf_dpi,
-                        quality=config.pdf_jpeg_quality,
-                    )
-                doc.save(str(plain))
-            finally:
-                doc.close()
-            if to_pdfa:
-                save_as_pdfa(plain, tmp, config.pdf_conformance, path.name)
-        finally:
-            if to_pdfa:
-                plain.unlink(missing_ok=True)
+        def to_pdfa(src: Path, dst: Path) -> None:
+            save_as_pdfa(src, dst, config.pdf_conformance, path.name)
+
+        write_pdf(
+            images,
+            path,
+            dpi=config.pdf_dpi,
+            quality=config.pdf_jpeg_quality,
+            append=append,
+            convert=None if config.pdf_conformance == NO_CONFORMANCE else to_pdfa,
+        )
 
     # ------------------------------------------------------------------
     # Transferencia CSV

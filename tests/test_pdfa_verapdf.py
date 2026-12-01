@@ -21,6 +21,7 @@ import pytest
 
 from app.services.image_lib import ImageLib, add_pdf_page
 from app.services.transfer_service import TransferConfig, TransferService
+from tests.test_pdf_por_pagina import _foreign_pdf
 
 VERAPDF = os.environ.get("DOCSCAN_VERAPDF", "")
 
@@ -121,8 +122,20 @@ def test_las_salidas_son_conformes(tmp_path, conformance, level):
         doc.save(out / "anterior.pdf")
     transfer("anterior", _pages(tmp_path / "ant", images[2:]), collision_policy="merge")
 
+    # PDF de otro programa, con enlaces, marcadores y metadatos: por lote y por
+    # documento, dos veces cada uno
+    for use_objstms in (0, 1):
+        for grouping in ("batch", "document"):
+            name = f"ajeno_{grouping}_{use_objstms}"
+            _foreign_pdf(out / f"{name}.pdf", attachment=False, use_objstms=use_objstms)
+            for n in range(2):
+                pages = _pages(tmp_path / f"{name}_{n}", [images[n], images[2]])
+                for page in pages if grouping == "document" else []:
+                    page.update(is_separator=True, separator_value="X")
+                transfer(name, pages, grouping=grouping, collision_policy="merge")
+
     files = sorted(out.glob("*.pdf"))
-    assert len(files) == 4 + 3 + 1 + 1
+    assert len(files) == 4 + 3 + 1 + 1 + 4
     assert _validate(level, *files) == {path.name: (True, []) for path in files}
 
 
