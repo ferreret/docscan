@@ -278,7 +278,7 @@ The usual case needs no script:
    example, the regex `^(02|10)` evaluated on *NN + value* marks as a separator every
    page with a Code128 or an Interleaved 2 of 5 (symbology numbers as listed in the
    manual). On reprocessing, detection overrides the manual mark.
-2. In **Transfer**: mode `pdf`, `pdfa` or `tiff`, one file per document, and a
+2. In **Transfer**: mode `pdf` or `tiff`, one file per document, and a
    pattern with `{separator}`, `{document_index}` or `{document_id}`. The separator
    page can stay in the document (as its cover) or be dropped.
 3. With the *merge* collision policy, a document whose name already exists is

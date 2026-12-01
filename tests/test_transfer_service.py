@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 import pymupdf
 import pytest
+from pikepdf import pdfa
 
 from app.services.transfer_service import (
     TransferConfig,
@@ -217,8 +218,10 @@ class TestPdfTransfer:
             destination=str(tmp_path / "output"),
         )
         result = service.transfer(sample_pages, config, batch_id=1)
-        assert result.success
-        assert result.output_path.endswith(".pdf")
+        assert result.success, result.errors
+        # El modo antiguo genera ahora PDF/A-2b (más casos en test_pdfa.py)
+        report = pdfa.validate_written(result.output_path, "2b")
+        assert report.passed, report.summary()
 
 
 # ------------------------------------------------------------------

@@ -1,8 +1,8 @@
 """Servicio de transferencia de lotes.
 
 Copia/mueve las imágenes y metadatos del lote al destino configurado.
-Soporta múltiples modos: copia a carpeta, PDF, PDF/A, CSV, y
-transferencia avanzada por script.
+Soporta múltiples modos: copia a carpeta, PDF (con conformidad PDF/A
+opcional), TIFF multipágina, CSV y transferencia avanzada por script.
 """
 
 from __future__ import annotations
@@ -18,12 +18,17 @@ from pathlib import Path
 from collections.abc import Callable
 from typing import Any
 
-import cv2
 import numpy as np
 import pymupdf
 
 from app.models.document import LogicalDocument, split_documents
 from app.services.output_journal import OutputJournal
+from app.services.pdfa_service import (
+    NO_CONFORMANCE,
+    PDFA_LEVELS,
+    save_as_pdfa,
+    upgrade_pdf_mode,
+)
 
 log = logging.getLogger(__name__)
 
@@ -93,7 +98,8 @@ class TransferConfig:
     """
 
     standard_enabled: bool = True  # False = solo on_transfer_advanced
-    # "folder" (un fichero por página), "pdf", "pdfa", "tiff" (multipágina), "csv"
+    # "folder" (un fichero por página), "pdf", "tiff" (multipágina) o "csv".
+    # El antiguo "pdfa" se lee como "pdf" con su pdf_conformance.
     mode: str = "folder"
     destination: str = ""  # Ruta destino o patrón
     filename_pattern: str = "{batch_id}_{page_index:04d}"
@@ -101,7 +107,7 @@ class TransferConfig:
     # (file_name_script). Mismas claves que FlexibarNET10.
     name_mode: str = "pattern"
     file_name_script: str = ""
-    # Multipágina (pdf, pdfa, tiff): "batch" = un fichero por lote,
+    # Multipágina (pdf, tiff): "batch" = un fichero por lote,
     # "document" = uno por documento (tramo entre separadores).
     grouping: str = "batch"
     # La página separadora es la portada del documento ("include") o una
@@ -125,6 +131,14 @@ class TransferConfig:
 
     # Calidad JPEG dentro del PDF
     pdf_jpeg_quality: int = 85
+    # Conformidad PDF/A del modo "pdf": "None", "PdfA1b" o "PdfA2b" (los
+    # valores de FlexibarNET10).
+    pdf_conformance: str = NO_CONFORMANCE
+
+    def __post_init__(self) -> None:
+        self.mode, self.pdf_conformance = upgrade_pdf_mode(
+            self.mode, self.pdf_conformance
+        )
 
 
 def parse_transfer_config(json_str: str) -> TransferConfig:
@@ -141,7 +155,7 @@ def parse_transfer_config(json_str: str) -> TransferConfig:
     )
 
 
-MULTIPAGE_MODES = ("pdf", "pdfa", "tiff")
+MULTIPAGE_MODES = ("pdf", "tiff")
 
 # Resuelve el nombre de un fichero por script: recibe la página y su
 # documento y devuelve la subruta sin extensión, o None/"" para usar el patrón.
@@ -199,6 +213,31 @@ def missing_images(pages: list[dict[str, Any]]) -> list[int]:
         for page in pages
         if not Path(page.get("image_path") or "").is_file()
     ]
+
+
+def conformance_problem(config: TransferConfig) -> str | None:
+    """Comprueba la conformidad PDF/A antes de escribir nada.
+
+    Returns:
+        None si se puede transferir, o el motivo por el que no.
+    """
+    output_format = (config.output_format or "").lower()
+    per_page_pdf = config.mode == "folder" and output_format == "pdf"
+    if config.mode != "pdf" and not per_page_pdf:
+        return None  # Como en FlexibarNET10, solo afecta a la salida en PDF
+    if config.pdf_conformance == NO_CONFORMANCE:
+        return None
+    if config.pdf_conformance not in PDFA_LEVELS:
+        return (
+            f"Conformidad PDF/A desconocida: '{config.pdf_conformance}'. Elige "
+            "Ninguna, PDF/A-1b o PDF/A-2b en Configurador → Transferencia"
+        )
+    if per_page_pdf:
+        return (
+            "PDF/A no está disponible con un PDF por página: usa el modo «pdf» "
+            "o quita la conformidad PDF/A"
+        )
+    return None
 
 
 def document_problems(
@@ -330,6 +369,10 @@ class TransferService:
                 success=False,
                 errors=[f"Modo de transferencia no soportado: '{config.mode}'"],
             )
+
+        problem = conformance_problem(config)
+        if problem:
+            return TransferResult(success=False, errors=[problem])
 
         if config.mode in ("folder", *MULTIPAGE_MODES):
             if not pages:
@@ -604,7 +647,7 @@ class TransferService:
         )
 
     # ------------------------------------------------------------------
-    # Transferencia multipágina (PDF, PDF/A, TIFF)
+    # Transferencia multipágina (PDF, con o sin PDF/A, y TIFF)
     # ------------------------------------------------------------------
 
     def _transfer_multipage(
@@ -746,28 +789,33 @@ class TransferService:
         config: TransferConfig,
         append: bool,
     ) -> None:
-        """Escribe las imágenes en un PDF (ampliando ``path`` si ``append``)."""
-        doc = pymupdf.open(str(path)) if append else pymupdf.open()
+        """Escribe las imágenes en un PDF (ampliando ``path`` si ``append``).
+
+        Con conformidad PDF/A se convierte el fichero entero, también al
+        ampliarlo. ``tmp`` solo se escribe si el resultado es conforme.
+        """
+        from app.services.image_lib import add_pdf_page
+
+        to_pdfa = config.pdf_conformance != NO_CONFORMANCE
+        plain = tmp.with_name(f"{tmp.name}.pdf") if to_pdfa else tmp
         try:
-            for img in images:
-                h, w = img.shape[:2]
-                page_w = w * 72.0 / config.pdf_dpi
-                page_h = h * 72.0 / config.pdf_dpi
-                pdf_page = doc.new_page(width=page_w, height=page_h)
-                img_bytes = cv2.imencode(
-                    ".jpg",
-                    img,
-                    [cv2.IMWRITE_JPEG_QUALITY, config.pdf_jpeg_quality],
-                )[1].tobytes()
-                pdf_page.insert_image(
-                    pymupdf.Rect(0, 0, page_w, page_h),
-                    stream=img_bytes,
-                )
-            if config.mode == "pdfa":
-                doc.scrub()
-            doc.save(str(tmp))
+            doc = pymupdf.open(str(path)) if append else pymupdf.open()
+            try:
+                for img in images:
+                    add_pdf_page(
+                        doc,
+                        img,
+                        dpi=config.pdf_dpi,
+                        quality=config.pdf_jpeg_quality,
+                    )
+                doc.save(str(plain))
+            finally:
+                doc.close()
+            if to_pdfa:
+                save_as_pdfa(plain, tmp, config.pdf_conformance, path.name)
         finally:
-            doc.close()
+            if to_pdfa:
+                plain.unlink(missing_ok=True)
 
     # ------------------------------------------------------------------
     # Transferencia CSV

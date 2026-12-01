@@ -13,6 +13,7 @@ from typing import Any
 
 import numpy as np
 
+from app.services.pdfa_service import upgrade_pdf_mode
 from app.services.transfer_service import TransferAbortedError, resolve_destination
 
 log = logging.getLogger(__name__)
@@ -158,13 +159,19 @@ class AppContext:
 
 
 def _load_transfer_config(raw: str | None) -> dict[str, Any]:
-    """Config de transferencia para los scripts, con la ``~`` del destino resuelta.
+    """Config de transferencia para los scripts, como la usa la transferencia.
 
-    Así el script que escribe en ``app.transfer_config["destination"]`` usa la
-    misma carpeta que la transferencia. Si el destino no vale se deja como
-    está: la transferencia fallará con el motivo.
+    El antiguo modo ``"pdfa"`` aparece como ``"pdf"`` con su
+    ``pdf_conformance`` y la ``~`` del destino, resuelta. Así el script que
+    escribe en ``app.transfer_config["destination"]`` usa la misma carpeta que
+    la transferencia. Si el destino no vale se deja como está: la
+    transferencia fallará con el motivo.
     """
     config = _load_json(raw, {}, "transfer_json")
+    if config.get("mode") == "pdfa":
+        config["mode"], config["pdf_conformance"] = upgrade_pdf_mode(
+            "pdfa", config.get("pdf_conformance")
+        )
     destination = config.get("destination")
     if isinstance(destination, str):
         try:

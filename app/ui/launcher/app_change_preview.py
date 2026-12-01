@@ -204,6 +204,8 @@ class AppChangePreview(QFrame):
             parts = []
             if "mode" in transfer:
                 parts.append(f"modo={transfer['mode']}")
+            if "pdf_conformance" in transfer:
+                parts.append(f"conformidad PDF/A={transfer['pdf_conformance']}")
             if "destination" in transfer:
                 parts.append(f"destino={transfer['destination']}")
             if parts:

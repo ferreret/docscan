@@ -8,7 +8,10 @@ Genera dist/docscan/ con el binario principal y dependencias.
 """
 
 import sys
+from importlib.metadata import distribution
 from pathlib import Path
+
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 block_cipher = None
 
@@ -22,6 +25,17 @@ a = Analysis(
         (str(ROOT / "resources"), "resources"),
         (str(ROOT / "alembic"), "alembic"),
         (str(ROOT / "alembic.ini"), "."),
+        # PDF/A: perfil sRGB, esquemas y reglas de pikepdf, y los esquemas
+        # JSON con los que los comprueba
+        *collect_data_files("pikepdf"),
+        *collect_data_files("jsonschema_specifications"),
+        # Licencias de pikepdf y de lo que incluye (las reglas de veraPDF son
+        # CC BY 4.0 y piden atribución)
+        *(
+            (str(file.locate()), str(file.parent))
+            for file in distribution("pikepdf").files
+            if "licenses" in file.parts
+        ),
     ],
     hiddenimports=[
         # PySide6
@@ -65,6 +79,11 @@ a = Analysis(
         "PIL",
         # PDF
         "fitz",
+        # PDF/A (pikepdf solo lo importa al usarlo)
+        *collect_submodules("pikepdf"),
+        "jsonschema",
+        "referencing",
+        "fontTools",
         # Config
         "pydantic_settings",
         "platformdirs",

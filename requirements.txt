@@ -23,6 +23,7 @@ openai==2.46.0
 
 # PDF
 PyMuPDF==1.28.0
+pikepdf[pdfa]==10.18.3
 
 # HTTP / notificaciones
 httpx==0.28.1

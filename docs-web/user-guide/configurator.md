@@ -154,7 +154,9 @@ después de `:`.
 Ver [Transferencia](transfer.md) para las opciones de exportación. Además del
 destino y el patrón:
 
-- **Modo**: `folder`, `pdf`, `pdfa`, `tiff` (multipágina) o `csv`.
+- **Modo**: `folder`, `pdf`, `tiff` (multipágina) o `csv`.
+- **Conformidad PDF/A** (modo `pdf`): ninguna, PDF/A-1b o PDF/A-2b
+  (ver [Conformidad PDF/A](transfer.md#conformidad-pdfa)).
 - **Nombre por**: *Patrón* o *Script*. Con *Script* aparece un editor con la
   plantilla de `file_name(page, document, batch, app)`; la aplicación **no se
   guarda** si el script no compila.

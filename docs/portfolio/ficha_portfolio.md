@@ -156,7 +156,7 @@ Flexibar).
 | Códigos de barras | pyzbar + OpenCV, zxing-cpp |
 | OCR | RapidOCR, EasyOCR, Tesseract |
 | IA | Anthropic SDK, OpenAI SDK, *tool calling* (para configurar) |
-| PDF | PyMuPDF (PDF/A) |
+| PDF | PyMuPDF, pikepdf (PDF/A) |
 | Escáner | SANE (Linux), TWAIN + WIA (Windows) |
 | Empaquetado | PyInstaller, AppImage, Inno Setup, actualización automática |
 | Tests | pytest, pytest-qt |

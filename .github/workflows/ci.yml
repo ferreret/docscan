@@ -64,3 +64,19 @@ jobs:
         # cuando faltan sus dependencias (fastapi/bcrypt/arq), ausentes en el
         # entorno desktop. No hace falta enumerarlos aquí.
         run: pytest -q
+
+      # pikepdf genera y valida los PDF/A en la aplicación; veraPDF, el
+      # validador de referencia, los valida aquí por su cuenta.
+      - name: Setup Java (veraPDF)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install veraPDF
+        run: tools/install_verapdf.sh "$RUNNER_TEMP/verapdf"
+
+      - name: Validate PDF/A with veraPDF
+        env:
+          DOCSCAN_VERAPDF: ${{ runner.temp }}/verapdf/verapdf
+        run: pytest -q tests/test_pdfa_verapdf.py

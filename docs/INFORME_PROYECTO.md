@@ -133,7 +133,7 @@ Proceso de línea de comandos sin interfaz:
 | Barcode motor 2 | zxing-cpp | Mejor en 2D y con varios códigos por página |
 | OCR | RapidOCR (principal), EasyOCR, Tesseract | Local, sin coste por página |
 | IA | Anthropic SDK, OpenAI SDK | AI Mode (*tool calling*) |
-| PDF | PyMuPDF | Lectura y generación, incluido PDF/A |
+| PDF | PyMuPDF; pikepdf para PDF/A | Lectura y generación; PDF/A-1b y 2b |
 | Escáner | SANE (Linux), TWAIN y WIA (Windows) | Sin SDK con licencia |
 | Cifrado | Fernet (cryptography) | Claves de API nunca en texto plano |
 | Empaquetado | PyInstaller, AppImage, Inno Setup | Instaladores y actualización automática desde GitHub Releases |

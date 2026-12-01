@@ -7,6 +7,7 @@ Disponible desde cualquier Script/Evento.
 
 from __future__ import annotations
 
+import io
 import logging
 from pathlib import Path
 
@@ -70,6 +71,90 @@ def _plan_tiff(
         ], compression
     log.debug("Hay páginas en gris o color: TIFF en LZW en lugar de Group4")
     return pil_images, _NON_BILEVEL_FALLBACK
+
+
+def add_pdf_page(
+    doc: pymupdf.Document, image: np.ndarray, *, dpi: int, quality: int
+) -> None:
+    """Añade al final de ``doc`` una página con la imagen.
+
+    Paridad con FlexibarNET10: el blanco y negro puro va a 1 bit en CCITT G4,
+    sin pérdida; el gris, en JPEG de un canal, y el color, en JPEG.
+
+    Args:
+        doc: PDF abierto.
+        image: Imagen numpy (BGR, BGRA o gris).
+        dpi: Resolución para calcular el tamaño de la página.
+        quality: Calidad JPEG (1-100).
+    """
+    h, w = image.shape[:2]
+    page = doc.new_page(width=w * 72.0 / dpi, height=h * 72.0 / dpi)
+    gray = _single_channel(image)
+    if gray is not None:
+        pil_img = Image.fromarray(gray)
+        if _is_bilevel(pil_img):
+            page.insert_image(page.rect, xref=_add_group4_image(doc, pil_img))
+            return
+        image = gray
+    ok, encoded = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, quality])
+    if not ok:
+        raise ValueError("No se pudo codificar la página en JPEG")
+    page.insert_image(page.rect, stream=encoded.tobytes())
+
+
+def _single_channel(image: np.ndarray) -> np.ndarray | None:
+    """Canal único de una imagen gris de 8 bits, o None si es de color."""
+    if image.dtype != np.uint8:
+        return None
+    if image.ndim == 2:
+        return np.ascontiguousarray(image)
+    if image.shape[2] == 1:
+        return np.ascontiguousarray(image[:, :, 0])
+    if image.shape[2] < 3:
+        return None
+    b, g, r = image[:, :, 0], image[:, :, 1], image[:, :, 2]
+    if np.array_equal(b, g) and np.array_equal(g, r):
+        return np.ascontiguousarray(b)
+    return None
+
+
+def _add_group4_image(doc: pymupdf.Document, pil_img: Image.Image) -> int:
+    """Crea en ``doc`` una imagen de 1 bit en CCITT G4 y devuelve su xref.
+
+    ``insert_image`` descomprime los TIFF G4 y los guarda sin comprimir, así
+    que el objeto se crea a mano con los datos que genera libtiff.
+    """
+    width, height = pil_img.size
+    # En G4 el 0 es blanco: se invierte para que coincida con el PDF.
+    bits = pil_img.point(lambda v: 0 if v else 255, mode="1")
+    buffer = io.BytesIO()
+    # Una sola tira: cada tira de un TIFF G4 se codifica por separado.
+    bits.save(
+        buffer,
+        "TIFF",
+        compression="group4",
+        strip_size=((width + 7) // 8) * height,
+    )
+    data = buffer.getvalue()
+    with Image.open(io.BytesIO(data)) as tiff:
+        offsets = tiff.tag_v2[273]
+        counts = tiff.tag_v2[279]
+        fill_order = tiff.tag_v2.get(266, 1)
+    if len(offsets) != 1 or len(counts) != 1 or fill_order != 1:
+        raise ValueError("El TIFF G4 generado no tiene el formato esperado")
+
+    xref = doc.get_new_xref()
+    doc.update_object(
+        xref,
+        "<</Type/XObject/Subtype/Image"
+        f"/Width {width}/Height {height}"
+        "/BitsPerComponent 1/ColorSpace/DeviceGray>>",
+    )
+    doc.update_stream(xref, data[offsets[0] : offsets[0] + counts[0]], compress=False)
+    # Después de update_stream, que quita el filtro del objeto.
+    doc.xref_set_key(xref, "Filter", "/CCITTFaxDecode")
+    doc.xref_set_key(xref, "DecodeParms", f"<</K -1/Columns {width}/Rows {height}>>")
+    return xref
 
 
 class ImageLib:
@@ -221,7 +306,8 @@ class ImageLib:
             images: Lista de imágenes (ndarray) o rutas.
             output_path: Ruta del PDF de salida.
             dpi: Resolución para calcular tamaño de página.
-            quality: Calidad JPEG dentro del PDF.
+            quality: Calidad JPEG dentro del PDF. El blanco y negro puro va
+                en CCITT G4, sin pérdida.
             append: Si True y el fichero ya existe, añade páginas al final.
 
         Returns:
@@ -237,27 +323,7 @@ class ImageLib:
         try:
             for item in images:
                 img = ImageLib._resolve_image(item)
-                img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-                h, w = img_rgb.shape[:2]
-
-                page_w = w * 72.0 / dpi
-                page_h = h * 72.0 / dpi
-
-                pdf_page = doc.new_page(width=page_w, height=page_h)
-
-                encode_params = [
-                    cv2.IMWRITE_JPEG_QUALITY,
-                    quality,
-                ]
-                img_bytes = cv2.imencode(
-                    ".jpg",
-                    img,
-                    encode_params,
-                )[1].tobytes()
-                pdf_page.insert_image(
-                    pymupdf.Rect(0, 0, page_w, page_h),
-                    stream=img_bytes,
-                )
+                add_pdf_page(doc, img, dpi=dpi, quality=quality)
 
             doc.save(str(output_path))
             total_pages = doc.page_count

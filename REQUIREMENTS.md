@@ -395,7 +395,7 @@ docscan/
 | IA — OpenAI | `openai` SDK | GPT-4o Vision |
 | Escáner TWAIN | `pytwain` | Windows; requiere TWAIN DSM 64-bit si Python es 64-bit |
 | Escáner WIA | `pywin32` (`win32com`) | Windows; alternativa sin problemas 64-bit |
-| PDF entrada/salida | `pymupdf` (fitz) | Lectura, generación, PDF/A |
+| PDF entrada/salida | `pymupdf` (fitz), `pikepdf` | Lectura y generación; PDF/A con pikepdf |
 | Exportación datos | `openpyxl`, `csv` stdlib | |
 | HTTP | `httpx` | Steps http_request, webhooks, llamadas IA |
 | Email | `smtplib` stdlib | Notificaciones de lote |
