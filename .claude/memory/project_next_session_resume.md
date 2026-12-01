@@ -1,6 +1,6 @@
 ---
 name: next-session-resume
-description: "Punto de retoma de DocScan. 2026-12-01: PR #15 (AI Mode con claude-sonnet-5-5) y PR #16 (destino con ~) mergeados, sin publicar. 2026-11-04: v0.1.11 publicada; deuda de revisión mergeada (PR #12); lote 4 (PR #13) y relocalización USB (PR #14) mergeados. 2026-11-03: DR-M160 funcionando en Ubuntu; v0.1.10 publicada (escáner SANE + actualizador AppImage); siguiente: escáner en Windows, eCAP, deuda de revisión."
+description: "Punto de retoma de DocScan. 2026-12-01: v0.1.12 publicada (PR #15 AI Mode con claude-sonnet-5-5, #16 destino con ~, #17 destinos relativos rechazados). 2026-11-04: v0.1.11 publicada; deuda de revisión mergeada (PR #12); lote 4 (PR #13) y relocalización USB (PR #14) mergeados. 2026-11-03: DR-M160 funcionando en Ubuntu; v0.1.10 publicada (escáner SANE + actualizador AppImage); siguiente: escáner en Windows, eCAP, deuda de revisión."
 metadata:
   node_type: memory
   type: project
@@ -28,14 +28,21 @@ metadata:
 
 ## Siguiente (en orden)
 
-**Sesión del 2026-12-01 — PR #15 y #16 mergeados en `main`, sin publicar** (informe
-`docs/progreso_2026-12-01.md`; detalle en el punto 0). 1381 tests y ruff en verde en `main`.
-Siguiente: (1) publicar una versión: la v0.1.11 usa en el AI Mode un modelo retirado; (2) **Nicolás
-debe decidir** qué hacer con los destinos relativos (el manual de Flexibar solo admite rutas absolutas
-o UNC; rechazarlos rompería las Apps que los usen); (3) probar el AI Mode real con scripts y sin
-indicar destino, y una transferencia a mano desde el Workbench; (4) actualizador de Linux desde la
-v0.1.10; (5) Windows: instalador, DR-M160 por TWAIN y destino con `~`; (6) lote 5; (7) eCAP;
-(8) resto del lote 6.
+**Sesión del 2026-12-01 — v0.1.12 publicada** (commit `513395e`, tag `v0.1.12`; informe
+`docs/progreso_2026-12-01.md`; PR #15 y #16 en el punto 0). 1480 tests; binario Linux validado en
+local sobre copias (migra `b4e2a7c9d1f3` → `f3a8c1d72b95` y abre la App 01 del Arnau); AppImage y
+setup.exe publicados con SHA-256 correctos, **sin descargarlos ni probarlos**.
+**Decisión de Nicolás: los destinos relativos se rechazan** (PR #17, merge `060fd97`): solo valen rutas
+absolutas, también de red, o con `~`; en Linux tampoco vale `W:\`. También en las Apps que solo
+transfieren por script si el destino no está vacío (más estricto que Flexibar). El Configurador aún
+deja guardar un destino relativo: falla al transferir. `tools/seed_apps_arnau.py` usa `W:\` por
+defecto: en Linux hay que pasarle `--export-base`.
+**En curso en otra sesión**: investigar si DocScan podría pasarse a Rust (sin decisión; informe previsto
+en `docs/investigacion_rust_2026-12-01.md`).
+Siguiente: (1) probar el AI Mode real con scripts y sin indicar destino, y una transferencia a mano
+desde el Workbench; (2) actualizador de Linux hasta la v0.1.12; (3) Windows: instalador, destinos y
+DR-M160 por TWAIN; (4) valorar que el Configurador avise del destino no válido; (5) lote 5; (6) eCAP;
+(7) resto del lote 6.
 
 **Sesión del 2026-11-03 — escáner DR-M160 conectado y funcionando** (ver
 [[reference-dr-m160-sane]]). DocScan escanea las 5 hojas del Arnau y lee bien los
@@ -70,14 +77,14 @@ pendiente.
    Pipeline Assistant retirado e inglés/catalán completos con 652 textos (PR #9). 1226 tests.
    **Pendiente**: la ficha del portfolio (la termina Nicolás en ese repo, 2026-10-29); ~~modelo Anthropic por
    defecto del AI Mode~~ (cambiado el 2026-12-01 a `claude-sonnet-5-5`: el anterior estaba retirado desde
-   el 2026-06-15 y daba 404, también en la v0.1.11; **PR #15 mergeado el 2026-12-01, merge `db09b98`, sin
-   publicar aún en ninguna versión**. Llamada real hecha por Nicolás ese día: 200 OK en ≤14 s y App «Code128 a
+   el 2026-06-15 y daba 404, también en la v0.1.11; **PR #15 mergeado el 2026-12-01, merge `db09b98`, publicado
+   en la v0.1.12**. Llamada real hecha por Nicolás ese día: 200 OK en ≤14 s y App «Code128 a
    PDF» creada; con la API real solo se probó esa petición sencilla). La prueba destapó un fallo anterior:
    **`~` en el destino de la transferencia no se expandía** (escribía en una carpeta `~` del directorio de
-   trabajo y daba éxito): **arreglado en el PR #16, merge `6896118`, sin publicar aún** («Code128 a PDF» ya tiene una ruta
+   trabajo y daba éxito): **arreglado en el PR #16, merge `6896118`, v0.1.12** («Code128 a PDF» ya tiene una ruta
    completa como destino). Sin probar: el nuevo
-   prompt del AI Mode con un modelo real, Windows y la ventana del Workbench. Los destinos relativos sin `~`
-   siguen dependiendo del directorio de trabajo (no se cambió).
+   prompt del AI Mode con un modelo real, Windows y la ventana del Workbench. Los destinos relativos
+   se rechazan desde el PR #17.
    La BD real de minis-nick-linux se migró ese día a `f3a8c1d72b95` (copia previa en la misma carpeta:
    `docscan.db.bak-pre-f3a8c1d72b95-2026-12-01`). El repo tiene el auto-merge desactivado y `main` sin checks
    obligatorios: los merges se hacen a mano con el CI en verde. Las métricas de README/portfolio son de la v0.1.9
