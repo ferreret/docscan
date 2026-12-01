@@ -415,11 +415,13 @@ def execute_transfer(
             return result  # transfer() ya ha retirado lo escrito
     else:
         # Aquí no pasa por TransferService, pero el script recibe el mismo
-        # destino y escribiría en él sin resolver.
-        try:
-            resolve_destination(config.destination or "")
-        except TransferAbortedError as e:
-            return TransferResult(success=False, errors=[str(e)])
+        # destino y escribiría en él sin resolver. Puede faltar, como en
+        # FlexibarNET10: entonces el script decide dónde escribe.
+        if (config.destination or "").strip():
+            try:
+                resolve_destination(config.destination)
+            except TransferAbortedError as e:
+                return TransferResult(success=False, errors=[str(e)])
         journal = OutputJournal()
         result = TransferResult(success=True)
 

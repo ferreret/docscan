@@ -1,8 +1,10 @@
-"""Tests de la carpeta de destino de la transferencia cuando empieza por ``~``.
+"""Tests de la carpeta de destino de la transferencia.
 
-``Path("~/salida")`` es una ruta relativa: sin expandirla, la transferencia
-escribía en una carpeta llamada literalmente ``~`` dentro del directorio de
-trabajo y además devolvía ``success=True``.
+El destino tiene que ser una ruta absoluta o empezar por ``~`` (la carpeta
+personal). Con una ruta relativa, la salida depende de la carpeta desde la
+que se arranca DocScan, y la transferencia devolvía ``success=True``. Le
+pasaba a ``Path("~/salida")``, que acababa en una carpeta llamada ``~``, y en
+Linux le pasa a las rutas de Windows.
 
 Todos los tests usan un HOME y un directorio de trabajo temporales.
 """
@@ -10,6 +12,7 @@ Todos los tests usan un HOME y un directorio de trabajo temporales.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -27,6 +30,22 @@ from app.services.transfer_service import TransferConfig, TransferService
 
 # Usuario que no existe: ``~usuario`` no se puede resolver.
 SIN_HOME = "~usuario-que-no-existe-docscan/salida"
+
+# Dependen de la carpeta desde la que se arranca DocScan.
+RELATIVAS = [
+    "salida",
+    "salida/",
+    "./salida",
+    "../salida",
+    "./~/salida",
+    "a/~/b",
+    "$HOME/salida",
+    "%USERPROFILE%/salida",
+    " /salida",
+]
+if os.name != "nt":
+    # Rutas de Windows (p. ej. en una App importada): en Linux son relativas.
+    RELATIVAS += ["W:\\", "C:\\Salida\\docs", "\\\\servidor\\compartido"]
 
 MODOS = [
     ("folder", "doc.png"),
@@ -142,31 +161,63 @@ class TestModos:
         assert result.success is False
         assert list(entorno.cwd.iterdir()) == []
 
+    @pytest.mark.parametrize("mode", [mode for mode, _ in MODOS])
+    @pytest.mark.parametrize("destination", RELATIVAS)
+    def test_relativa_falla_sin_escribir(
+        self,
+        entorno: SimpleNamespace,
+        paginas: list[dict],
+        mode: str,
+        destination: str,
+    ) -> None:
+        antes = sorted(entorno.cwd.parent.rglob("*"))
+        journal = OutputJournal()
+        result = TransferService().transfer(
+            paginas, _config(destination, mode=mode), batch_id=1, journal=journal
+        )
+
+        assert result.success is False
+        assert result.files_transferred == 0
+        assert len(result.errors) == 1
+        assert f"'{destination}'" in result.errors[0]
+        assert "Indica una ruta absoluta" in result.errors[0]
+        assert journal.is_empty
+        # También por encima del directorio de trabajo («../salida»).
+        assert sorted(entorno.cwd.parent.rglob("*")) == antes
+
+    @pytest.mark.parametrize("mode", [mode for mode, _ in MODOS])
+    @pytest.mark.parametrize("destination", ["", "   "])
+    def test_vacio_falla_sin_escribir(
+        self,
+        entorno: SimpleNamespace,
+        paginas: list[dict],
+        mode: str,
+        destination: str,
+    ) -> None:
+        result = TransferService().transfer(
+            paginas, _config(destination, mode=mode), batch_id=1
+        )
+
+        assert result.success is False
+        assert result.errors == ["Falta la carpeta de destino de la transferencia"]
+        assert list(entorno.cwd.iterdir()) == []
+
     @pytest.mark.parametrize(("mode", "filename"), MODOS)
-    def test_relativa_sin_tilde_no_cambia(
+    def test_absoluta_no_cambia(
         self,
         entorno: SimpleNamespace,
         paginas: list[dict],
         mode: str,
         filename: str,
     ) -> None:
-        """Las rutas relativas siguen dependiendo del directorio de trabajo."""
-        result = TransferService().transfer(
-            paginas, _config("salida", mode=mode), batch_id=1
-        )
-
-        assert result.success is True, result.errors
-        assert (entorno.cwd / "salida" / filename).is_file()
-        assert list(entorno.home.iterdir()) == []
-
-    @pytest.mark.parametrize(
-        "destination",
-        ["", "salida", "salida/", "./salida", "../salida", "./~/salida", "a/~/b"],
-    )
-    def test_solo_se_interpreta_la_tilde_inicial(
-        self, entorno: SimpleNamespace, destination: str
-    ) -> None:
+        destination = f"{entorno.home}/salida/"
         assert transfer_service.resolve_destination(destination) == destination
+
+        result = TransferService().transfer(
+            paginas, _config(destination, mode=mode), batch_id=1
+        )
+        assert result.success is True, result.errors
+        assert (entorno.home / "salida" / filename).is_file()
 
 
 # ------------------------------------------------------------------
@@ -203,10 +254,12 @@ class TestFlujo:
         assert result.output_path == str(entorno.home / "salida" / "doc.pdf")
 
     @pytest.mark.parametrize("standard_enabled", [True, False])
+    @pytest.mark.parametrize("destination", [SIN_HOME, *RELATIVAS])
     def test_sin_resolver_no_ejecuta_el_script_avanzado(
         self,
         entorno: SimpleNamespace,
         paginas: list[dict],
+        destination: str,
         standard_enabled: bool,
     ) -> None:
         """Tampoco si toda la salida la hace el script: usaría ese destino."""
@@ -217,7 +270,7 @@ class TestFlujo:
         )
         result = self._execute(
             paginas,
-            _config(SIN_HOME, mode="pdf", standard_enabled=standard_enabled),
+            _config(destination, mode="pdf", standard_enabled=standard_enabled),
             script_engine=engine,
             contexts={"app": AppContext(id=1), "batch": BatchContext(id=7)},
         )
@@ -226,7 +279,7 @@ class TestFlujo:
         assert any("ruta absoluta" in e for e in result.errors)
         assert list(entorno.cwd.iterdir()) == []
 
-    @pytest.mark.parametrize("destination", ["", None])
+    @pytest.mark.parametrize("destination", ["", "   ", None])
     def test_solo_script_sin_destino_sigue_funcionando(
         self, entorno: SimpleNamespace, paginas: list[dict], destination: str | None
     ) -> None:
@@ -287,7 +340,7 @@ class TestContextoDeScripts:
         assert self._destination("~/salida/") == f"{entorno.home}/salida/"
 
     @pytest.mark.parametrize(
-        "destination", ["", "salida", "/abs/salida/", SIN_HOME, None]
+        "destination", ["", "/abs/salida/", SIN_HOME, None, *RELATIVAS]
     )
     def test_el_resto_llega_tal_cual(
         self, entorno: SimpleNamespace, destination: object

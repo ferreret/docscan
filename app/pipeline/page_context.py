@@ -161,7 +161,7 @@ def _load_transfer_config(raw: str | None) -> dict[str, Any]:
     """Config de transferencia para los scripts, con la ``~`` del destino resuelta.
 
     Así el script que escribe en ``app.transfer_config["destination"]`` usa la
-    misma carpeta que la transferencia. Si no se puede resolver se deja como
+    misma carpeta que la transferencia. Si el destino no vale se deja como
     está: la transferencia fallará con el motivo.
     """
     config = _load_json(raw, {}, "transfer_json")
@@ -170,7 +170,8 @@ def _load_transfer_config(raw: str | None) -> dict[str, Any]:
         try:
             config["destination"] = resolve_destination(destination)
         except TransferAbortedError as e:
-            log.warning("%s", e)
+            # Sin aviso: el contexto se crea con cada evento y llenaría el Log.
+            log.debug("Destino sin resolver en el AppContext: %s", e)
     return config
 
 

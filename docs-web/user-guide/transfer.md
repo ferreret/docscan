@@ -10,10 +10,24 @@ Copia los ficheros procesados a una carpeta de destino con patrón de nombres co
 |--------|----------|
 | Habilitar transferencia estándar | Desmarcada, solo se ejecuta el evento `on_transfer_advanced` (si está definido) |
 | Modo | Ver la tabla de abajo |
-| Destino | Carpeta donde se dejan los ficheros. Usa una ruta absoluta; `~` al principio es la carpeta personal (ver la nota) |
+| Destino | Carpeta donde se dejan los ficheros. Tiene que ser una ruta absoluta o empezar por `~`, la carpeta personal (ver las notas) |
 | Crear subdirectorios por lote | En modo `folder`, una subcarpeta `batch_<id>` por lote |
 | Incluir metadatos JSON | En modo `folder`, un `.json` junto a cada fichero con los barcodes, el texto OCR y los campos de indexación |
 | Si ya existe | Política de colisión (ver más abajo) |
+
+!!! warning "El destino no puede ser una ruta relativa"
+    `salida/` o `./export` dependen de la carpeta desde la que se arranca
+    DocScan, que puede ser distinta en el Workbench y en el worker. Con un
+    destino así la transferencia falla con el motivo y no se escribe nada,
+    aunque la App solo use `on_transfer_advanced` (en ese caso el destino puede
+    quedar vacío). Como en FlexibarNET 10, usa una ruta absoluta:
+
+    - **Linux**: `/archivo/salida`.
+    - **Windows**: `C:\Salida` o una ruta de red, `\\servidor\compartido`.
+
+    Las variables como `$HOME` o `%USERPROFILE%` no se sustituyen. Una ruta de
+    Windows no vale en Linux: si llevas una App de un equipo a otro, cambia su
+    destino.
 
 !!! note "Destinos que empiezan por `~`"
     `~/salida` es la carpeta `salida` dentro de la carpeta personal del usuario
