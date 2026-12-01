@@ -19,6 +19,12 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 >   solo se podía elegir con el AI Mode) **o con un formato que no estaba en la lista**,
 >   como `jpeg` o `bmp`: si se guardaron en el Configurador, el formato pasó a
 >   «(original)». Compruébalo en *Configurador → Transferencia → Formato*.
+> - **Otras opciones de Transferencia de las Apps ya guardadas en el Configurador**:
+>   lo que se perdió al guardar no se recupera solo. El umbral de blanco y negro
+>   (`output_bw_threshold`) volvió a 128 y no se ve en el Configurador, y el color
+>   `color` pasó a «(original)». Si usabas otro umbral o ese color, vuelve a ponerlos
+>   con el AI Mode y pídele que conserve lo demás. En la pestaña, revisa *Modo*,
+>   *Nombre por* y los campos del CSV que llevan coma.
 > - **Scripts que leen `app.transfer_config`**: el modo `"pdfa"` aparece ahora como
 >   `"pdf"`, con `pdf_conformance` a `"PdfA2b"`.
 > - **Al volver a la v0.1.12 o a una anterior**, o al importar en ella una App guardada
@@ -58,6 +64,23 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
   exportaban sin convertir y sin avisar. Si la App tenía además un nivel PDF/A, la
   transferencia dejaba de fallar, como debe, y copiaba los originales. Ahora también se
   conservan los formatos que no están en la lista, como `jpeg` o `bmp`.
+- **Abrir y guardar una App en el Configurador ya no cambia su transferencia.** La
+  pestaña creaba la configuración desde cero con lo que mostraban sus controles, así
+  que se perdía lo que no podían mostrar. Ahora solo se escribe lo que cambias y las
+  opciones que faltaban. Estos eran los fallos:
+  - El **umbral de blanco y negro** (`output_bw_threshold`), que no tiene control,
+    volvía a 128 y las páginas salían distintas. Las claves propias que leen los
+    scripts en `app.transfer_config` desaparecían.
+  - Un **modo desconocido** pasaba a `folder`: la transferencia dejaba de fallar,
+    como debe, y exportaba los ficheros.
+  - Con un script guardado y `name_mode` vacío o `null`, *Nombre por* pasaba a
+    **Script** y cambiaban los nombres de los ficheros.
+  - El color `color`, que admite el AI Mode, pasaba a «(original)». Los demás
+    valores que no estaban en una lista y los números fuera de rango también
+    cambiaban. Ahora se ven tal cual y se pueden cambiar.
+  - Los **campos del CSV con coma** («Apellidos, nombre») se partían en dos. También
+    cambiaban los espacios del principio y del final del destino y del patrón, los
+    decimales y algunos caracteres del script de nombre.
 - **La conformidad PDF/A se puede quitar con un PDF por página.** Esa combinación sigue
   fallando, pero ahora el Configurador muestra ahí *Conformidad PDF/A* con un aviso, y
   el error explica los pasos. Antes había que pedírselo al AI Mode. Con el formato

@@ -165,6 +165,26 @@ destino y el patrón:
 - Grupo **Documentos**: agrupación (un fichero por lote o por documento, en
   los modos multipágina) y si la página separadora se incluye o se descarta.
 
+!!! info "Al guardar solo cambia lo que edites"
+    Si guardas sin tocar esta pestaña, la App se transfiere igual que antes:
+
+    - **Lo que no tiene control** se conserva: el
+      [umbral de blanco y negro](transfer.md#imagenes-de-salida) y las claves
+      propias que leen los scripts en `app.transfer_config`.
+    - **Los valores que no están en una lista** y los números fuera de rango se
+      muestran tal cual y se conservan hasta que los cambies. Eso no significa que
+      la transferencia los use: rechaza un *Modo* desconocido, pero en *Nombre
+      por*, *Agrupación*, *Página separadora*, *Si ya existe*, *Color* y
+      *Compresión TIFF* aplica otro comportamiento sin avisar.
+    - **Las opciones que faltan** se guardan con su valor por defecto, y las Apps
+      antiguas se adaptan como antes (por ejemplo, el modo `pdfa`).
+    - **Al editar un texto**, se quitan los espacios del principio y del final del
+      destino y del patrón. En los campos del CSV, cada coma separa dos campos: si
+      editas la lista, un nombre con coma se parte en dos.
+
+    Excepción: si la configuración guardada no es un JSON válido, la pestaña
+    muestra los valores por defecto y, al guardar, los escribe encima.
+
 ## Pestaña Notificaciones
 
 Un webhook (URL, método, timeout y cabeceras) al que el worker desatendido avisa

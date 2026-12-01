@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtWidgets import (
@@ -46,15 +47,42 @@ FILE_NAME_TEMPLATE = """def file_name(page, document, batch, app):
 """
 
 
-def _select_data(combo: QComboBox, value: str) -> None:
+def _select_data(combo: QComboBox, value: Any) -> None:
     """Selecciona ``value`` y, si no está en la lista, lo añade.
 
-    Así un valor desconocido no cambia al guardar y la transferencia puede
-    rechazarlo, en lugar de usar el primero de la lista sin avisar.
+    Así un valor desconocido se ve y no cambia al guardar: la transferencia
+    puede rechazarlo, en lugar de usar el primero de la lista sin avisar. Lo
+    que no es texto se muestra como en el JSON (``null``).
     """
-    if combo.findData(value) < 0:
-        combo.addItem(value, value)
-    combo.setCurrentIndex(combo.findData(value))
+    index = combo.findData(value) if isinstance(value, str) else -1
+    if index < 0:
+        combo.addItem(value if isinstance(value, str) else json.dumps(value), value)
+        index = combo.count() - 1
+    combo.setCurrentIndex(index)
+
+
+def _set_number(spin: QSpinBox, value: int) -> None:
+    """Muestra ``value`` y, si se sale del rango del control, lo amplía.
+
+    Si se viera el límite en lugar del valor guardado, elegir ese límite no
+    contaría como un cambio y no se podría guardar.
+    """
+    spin.setRange(min(spin.minimum(), value), max(spin.maximum(), value))
+    spin.setValue(value)
+
+
+def _split_fields(text: str) -> list[str]:
+    """Convierte ``"ref, tipo"`` en ``["ref", "tipo"]``."""
+    return [name.strip() for name in text.split(",") if name.strip()]
+
+
+# Cómo se guarda un texto editado. Lo que no se edita se conserva tal cual:
+# un campo del CSV puede llevar comas ("Apellidos, nombre").
+_TEXT_PARSERS = {
+    "destination": str.strip,
+    "filename_pattern": str.strip,
+    "csv_fields": _split_fields,
+}
 
 
 class _EditorWorker(QThread):
@@ -110,7 +138,8 @@ class TransferTab(QWidget):
         gen_form.addRow("", self._enabled_check)
 
         self._mode_combo = QComboBox()
-        self._mode_combo.addItems(["folder", "pdf", "tiff", "csv"])
+        for mode in ("folder", "pdf", "tiff", "csv"):
+            self._mode_combo.addItem(mode, mode)
         self._mode_combo.setToolTip(
             self.tr(
                 "folder = un fichero por página en la carpeta destino\n"
@@ -322,7 +351,9 @@ class TransferTab(QWidget):
         out_form.addRow(self.tr("DPI:"), self._out_dpi_spin)
 
         self._out_color_combo = QComboBox()
-        self._out_color_combo.addItems([_SENTINEL_ORIGINAL, "grayscale", "bw"])
+        self._out_color_combo.addItem(_SENTINEL_ORIGINAL, "")
+        for color_mode in ("grayscale", "bw"):
+            self._out_color_combo.addItem(color_mode, color_mode)
         self._out_color_combo.setToolTip(
             self.tr(
                 "(original) = sin conversión de color\n"
@@ -350,7 +381,8 @@ class TransferTab(QWidget):
         out_form.addRow(self._out_quality_label, self._out_quality_spin)
 
         self._out_tiff_comp = QComboBox()
-        self._out_tiff_comp.addItems(["lzw", "zip", "none", "group4"])
+        for compression in ("lzw", "zip", "none", "group4"):
+            self._out_tiff_comp.addItem(compression, compression)
         self._out_tiff_comp_label = QLabel(self.tr("Compresión TIFF:"))
         out_form.addRow(self._out_tiff_comp_label, self._out_tiff_comp)
 
@@ -561,80 +593,60 @@ class TransferTab(QWidget):
         mode, conformance = upgrade_pdf_mode(
             config.get("mode", "folder"), config.get("pdf_conformance")
         )
+        output_format = normalize_output_format(config.get("output_format"))
+        # Se guarda lo leído, con estas conversiones ya hechas: apply_to parte
+        # de aquí y no del estado de los controles.
+        self._stored: dict[str, Any] = {
+            **config,
+            "mode": mode,
+            "pdf_conformance": conformance,
+            "output_format": output_format,
+        }
+
         self._enabled_check.setChecked(config.get("standard_enabled", True))
-        self._mode_combo.setCurrentText(mode)
+        _select_data(self._mode_combo, mode)
         _select_data(self._pdf_conformance_combo, conformance)
         self._dest_edit.setText(config.get("destination", ""))
         self._pattern_edit.setText(
             config.get("filename_pattern", "{batch_id}_{page_index:04d}")
         )
         self._subdirs.setChecked(config.get("create_subdirs", True))
-        name_mode = config.get("name_mode") or (
-            "script" if str(config.get("file_name_script", "")).strip() else "pattern"
-        )
-        self._name_mode_combo.setCurrentIndex(
-            max(self._name_mode_combo.findData(name_mode), 0)
+        # Como parse_transfer_config: el script solo se elige si falta la
+        # clave. Con "" o null, la transferencia usa el patrón.
+        has_script = bool(str(config.get("file_name_script", "")).strip())
+        _select_data(
+            self._name_mode_combo,
+            config.get("name_mode", "script" if has_script else "pattern"),
         )
         self._name_script_edit.setPlainText(config.get("file_name_script", ""))
-        self._grouping_combo.setCurrentIndex(
-            max(self._grouping_combo.findData(config.get("grouping", "batch")), 0)
+        _select_data(self._grouping_combo, config.get("grouping", "batch"))
+        _select_data(
+            self._separator_page_combo, config.get("separator_page", "include")
         )
-        self._separator_page_combo.setCurrentIndex(
-            max(
-                self._separator_page_combo.findData(
-                    config.get("separator_page", "include")
-                ),
-                0,
-            )
-        )
-        self._pdf_dpi.setValue(config.get("pdf_dpi", 200))
+        _set_number(self._pdf_dpi, config.get("pdf_dpi", 200))
         self._csv_sep.setText(config.get("csv_separator", ";"))
         self._csv_fields_edit.setText(", ".join(config.get("csv_fields", [])))
         self._metadata.setChecked(config.get("include_metadata", False))
-
-        collision = config.get("collision_policy", "suffix")
-        idx = self._collision_combo.findData(collision)
-        if idx >= 0:
-            self._collision_combo.setCurrentIndex(idx)
+        _select_data(self._collision_combo, config.get("collision_policy", "suffix"))
 
         # Formato de salida
-        _select_data(
-            self._out_format_combo,
-            normalize_output_format(config.get("output_format")),
-        )
+        _select_data(self._out_format_combo, output_format)
+        _set_number(self._out_dpi_spin, config.get("output_dpi", 0))
+        _select_data(self._out_color_combo, config.get("output_color_mode", ""))
+        _set_number(self._out_quality_spin, config.get("output_jpeg_quality", 85))
+        _select_data(self._out_tiff_comp, config.get("output_tiff_compression", "lzw"))
+        _set_number(self._out_png_comp, config.get("output_png_compression", 6))
+        _set_number(self._pdf_jpeg_quality_spin, config.get("pdf_jpeg_quality", 85))
 
-        self._out_dpi_spin.setValue(config.get("output_dpi", 0))
+        self._loaded = self._control_values()
 
-        out_color = config.get("output_color_mode", "")
-        if out_color:
-            idx = self._out_color_combo.findText(out_color)
-            if idx >= 0:
-                self._out_color_combo.setCurrentIndex(idx)
-        else:
-            self._out_color_combo.setCurrentIndex(0)  # (original)
-
-        self._out_quality_spin.setValue(config.get("output_jpeg_quality", 85))
-        self._out_tiff_comp.setCurrentText(config.get("output_tiff_compression", "lzw"))
-        self._out_png_comp.setValue(config.get("output_png_compression", 6))
-        self._pdf_jpeg_quality_spin.setValue(config.get("pdf_jpeg_quality", 85))
-
-    def apply_to(self, app: Application) -> None:
-        csv_fields_text = self._csv_fields_edit.text().strip()
-        csv_fields = (
-            [f.strip() for f in csv_fields_text.split(",") if f.strip()]
-            if csv_fields_text
-            else []
-        )
-
-        # Color de salida
-        out_color = self._out_color_combo.currentText()
-        output_color_mode = "" if out_color == _SENTINEL_ORIGINAL else out_color
-
-        config = {
+    def _control_values(self) -> dict[str, Any]:
+        """Lo que muestra cada control, con los textos tal como están escritos."""
+        return {
             "standard_enabled": self._enabled_check.isChecked(),
-            "mode": self._mode_combo.currentText(),
-            "destination": self._dest_edit.text().strip(),
-            "filename_pattern": self._pattern_edit.text().strip(),
+            "mode": self._mode_combo.currentData(),
+            "destination": self._dest_edit.text(),
+            "filename_pattern": self._pattern_edit.text(),
             "name_mode": self._name_mode_combo.currentData(),
             "file_name_script": self._name_script_edit.toPlainText(),
             "grouping": self._grouping_combo.currentData(),
@@ -642,16 +654,30 @@ class TransferTab(QWidget):
             "create_subdirs": self._subdirs.isChecked(),
             "pdf_dpi": self._pdf_dpi.value(),
             "csv_separator": self._csv_sep.text(),
-            "csv_fields": csv_fields,
+            "csv_fields": self._csv_fields_edit.text(),
             "include_metadata": self._metadata.isChecked(),
             "collision_policy": self._collision_combo.currentData(),
             "output_format": self._out_format_combo.currentData(),
             "output_dpi": self._out_dpi_spin.value(),
-            "output_color_mode": output_color_mode,
+            "output_color_mode": self._out_color_combo.currentData(),
             "output_jpeg_quality": self._out_quality_spin.value(),
-            "output_tiff_compression": self._out_tiff_comp.currentText(),
+            "output_tiff_compression": self._out_tiff_comp.currentData(),
             "output_png_compression": self._out_png_comp.value(),
             "pdf_jpeg_quality": self._pdf_jpeg_quality_spin.value(),
             "pdf_conformance": self._pdf_conformance_combo.currentData(),
         }
+
+    def apply_to(self, app: Application) -> None:
+        """Guarda en ``app`` solo lo que ha cambiado en la pestaña.
+
+        Lo demás queda como estaba: las claves sin control
+        (``output_bw_threshold``, las propias que leen los scripts en
+        ``app.transfer_config``) y los valores que un control no puede
+        representar. Las claves con control que faltaban se añaden.
+        """
+        config = dict(self._stored)
+        for key, value in self._control_values().items():
+            if key not in config or value != self._loaded[key]:
+                parse = _TEXT_PARSERS.get(key)
+                config[key] = parse(value) if parse else value
         app.transfer_json = json.dumps(config)

@@ -61,6 +61,11 @@ transferirla:
 También se pueden cambiar los DPI y el color (original, gris o B/N). Para un PDF
 multipágina o para PDF/A, usa el modo `pdf`.
 
+En B/N, los grises por encima del umbral salen blancos y los demás, negros. El
+umbral es 128 y no tiene control en el Configurador: se cambia con el AI Mode
+(`output_bw_threshold`, de 0 a 255). No es el umbral de la pestaña Imagen, que se
+aplica al guardar las páginas del lote.
+
 Si una App trae otro formato, como `jpeg` o `bmp`, el Configurador lo muestra y lo
 conserva al guardar. Si DocScan no sabe generarlo, la transferencia falla.
 
