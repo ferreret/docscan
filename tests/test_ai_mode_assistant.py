@@ -100,8 +100,14 @@ class TestInit:
     def test_default_models(self):
         svc_a = AiModeAssistantService("anthropic", "key")
         svc_o = AiModeAssistantService("openai", "key")
-        assert "claude" in svc_a._model
+        assert svc_a._model == "claude-sonnet-5-5"
         assert "gpt" in svc_o._model
+
+    def test_anthropic_client_waits_for_the_whole_response(self):
+        """Sin streaming, la lectura espera la respuesta entera."""
+        client = AiModeAssistantService("anthropic", "key")._get_client()
+        assert client.timeout.read >= 300
+        assert client.timeout.connect <= 10
 
 
 # ---------------------------------------------------------------
@@ -351,6 +357,74 @@ class TestTextResponse:
 
         assert len(result.tool_calls) == 0
         assert "Necesito mas detalles" in result.text
+
+
+# ---------------------------------------------------------------
+# Peticion y motivos de parada de Anthropic (Claude Sonnet 5.5)
+# ---------------------------------------------------------------
+
+
+class TestAnthropicRequest:
+    def test_request_is_valid_for_sonnet_5_5(self):
+        service = AiModeAssistantService("anthropic", "test-key")
+        with patch.object(service, "_get_client") as mc:
+            create = mc.return_value.messages.create
+            create.return_value = _text_response_anthropic("hola")
+            service.generate([{"role": "user", "content": "hola"}], "")
+
+        kwargs = create.call_args.kwargs
+        assert kwargs["model"] == "claude-sonnet-5-5"
+        assert kwargs["output_config"] == {"effort": "medium"}
+        # El razonamiento cuenta dentro de max_tokens
+        assert kwargs["max_tokens"] >= 16000
+        # Parametros que Sonnet 5.5 puede rechazar con un 400
+        for param in ("temperature", "top_p", "top_k", "thinking", "tool_choice"):
+            assert param not in kwargs
+
+    def test_thinking_block_is_skipped(self, anthropic_service):
+        """La respuesta puede empezar por un bloque de razonamiento."""
+        mock_resp = _anthropic_tool_response(("list_applications", {}))
+        mock_resp.stop_reason = "tool_use"
+        thinking = MagicMock()
+        thinking.type = "thinking"
+        thinking.thinking = ""
+        mock_resp.content.insert(0, thinking)
+
+        with patch.object(anthropic_service, "_get_client") as mc:
+            mc.return_value.messages.create.return_value = mock_resp
+            result = anthropic_service.generate(
+                [{"role": "user", "content": "lista"}], ""
+            )
+
+        assert result.error is None
+        assert result.text == "OK"
+        assert [tc.tool_name for tc in result.tool_calls] == ["list_applications"]
+
+    @pytest.mark.parametrize(
+        ("stop_reason", "expected"),
+        [
+            ("max_tokens", "cortado"),
+            ("model_context_window_exceeded", "demasiado larga"),
+            ("refusal", "rechazado"),
+        ],
+    )
+    def test_unusable_response_is_an_error(
+        self, anthropic_service, stop_reason, expected
+    ):
+        """Una respuesta cortada o rechazada nunca se propone como un cambio."""
+        mock_resp = _anthropic_tool_response(
+            ("create_application", {"name": "A medias", "explanation": "x"})
+        )
+        mock_resp.stop_reason = stop_reason
+
+        with patch.object(anthropic_service, "_get_client") as mc:
+            mc.return_value.messages.create.return_value = mock_resp
+            result = anthropic_service.generate(
+                [{"role": "user", "content": "crea una app"}], ""
+            )
+
+        assert result.tool_calls == []
+        assert expected in result.error
 
 
 # ---------------------------------------------------------------
