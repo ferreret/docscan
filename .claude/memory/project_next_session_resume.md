@@ -59,8 +59,10 @@ pendiente.
    contra copia de BD real). Lleva: documentación pública al día (PR #6), autoría de Nicolás Barceló
    sin la empresa (PR #8, ver [[feedback-sin-nombre-empresa]]), bugs de scripting corregidos (PR #7),
    Pipeline Assistant retirado e inglés/catalán completos con 652 textos (PR #9). 1226 tests.
-   **Pendiente**: la ficha del portfolio (la termina Nicolás en ese repo, 2026-10-29); modelo Anthropic por
-   defecto del AI Mode (`claude-sonnet-4-20250514`). Las métricas de README/portfolio son de la v0.1.9
+   **Pendiente**: la ficha del portfolio (la termina Nicolás en ese repo, 2026-10-29); ~~modelo Anthropic por
+   defecto del AI Mode~~ (cambiado el 2026-12-01 a `claude-sonnet-5-5`: el anterior estaba retirado desde
+   el 2026-06-15 y daba 404, también en la v0.1.11; **falta la llamada real**: en minis-nick-linux no hay
+   clave de API guardada en la App, solo se probó el SDK contra un servidor simulado). Las métricas de README/portfolio son de la v0.1.9
    (`docs/portfolio/metricas.md`, medidas el 2026-10-29).
 1. Probar las Apps del Arnau con escáner real (DR-M160) y escaneos de verdad.
 2. Familia eCAP del Arnau (04, 08): secretos en scripts + ODBC contra BD simulada.
