@@ -10,9 +10,10 @@ from __future__ import annotations
 import io
 import logging
 import shutil
+import stat
 import struct
 import zlib
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
 import cv2
@@ -298,6 +299,7 @@ def write_pdf(
     dpi: float | Dpi,
     quality: int,
     append: bool = False,
+    convert: Callable[[Path, Path], None] | None = None,
 ) -> int:
     """Crea un PDF con las imágenes, o amplía uno existente, de forma atómica.
 
@@ -306,7 +308,8 @@ def write_pdf(
 
     Al ampliar se hace un guardado incremental sobre una copia. El contenido
     anterior se conserva byte a byte (enlaces, metadatos, adjuntos, firmas) y
-    también su protección, que un guardado completo quitaría.
+    también su protección, que un guardado completo quitaría. El resultado
+    tiene los permisos del fichero ampliado.
 
     Args:
         images: Imágenes numpy, una por página.
@@ -314,6 +317,8 @@ def write_pdf(
         dpi: Ver ``add_pdf_page``.
         quality: Calidad JPEG (1-100).
         append: Añadir las páginas al final de ``path``, que tiene que existir.
+        convert: Con ``convert(src, dst)``, ``dst`` sustituye a ``path`` en
+            lugar de ``src``, el PDF ya escrito o ampliado. Se usa para PDF/A.
 
     Returns:
         Páginas que tiene el PDF.
@@ -323,25 +328,53 @@ def write_pdf(
             contraseña.
     """
     tmp = path.with_name(f".{path.name}.tmp")
+    # Sin terminar en .pdf: un programa que vigile la carpeta podría recoger
+    # el PDF sin convertir (en Windows, el punto inicial no lo oculta).
+    src = path.with_name(f".{path.name}.src.tmp") if convert else tmp
     try:
         if append:
-            shutil.copy(path, tmp)  # también los permisos
-        with _open_copy(tmp, path.name) if append else pymupdf.open() as doc:
-            if append and doc.needs_pass:
-                raise ValueError(
-                    f"No se puede ampliar '{path.name}': pide contraseña para abrirlo"
-                )
+            mode = stat.S_IMODE(path.stat().st_mode)
+            # La copia es privada desde antes de escribir en ella. Además, así
+            # se puede ampliar un PDF de solo lectura.
+            _discard(src)  # si quedó de un cierre inesperado
+            src.touch(mode=0o600, exist_ok=False)
+            shutil.copyfile(path, src)
+        with _open_copy(src, path.name) if append else pymupdf.open() as doc:
+            if append:
+                if doc.needs_pass:
+                    raise ValueError(
+                        f"No se puede ampliar '{path.name}': pide contraseña "
+                        "para abrirlo"
+                    )
+                _reject_damaged(doc, path.name)
             for image in images:
                 add_pdf_page(doc, image, dpi=dpi, quality=quality)
             if append:
-                _save_appended(doc, path.name)
+                doc.saveIncr()
+                _reject_damaged(doc, path.name)
             else:
-                doc.save(tmp)
+                doc.save(src)
             total = doc.page_count
+        if convert:
+            convert(src, tmp)
+        if append:
+            # Antes de sustituirlo: el PDF nunca tiene otros permisos y, si
+            # esto falla, queda como estaba.
+            tmp.chmod(mode)
         tmp.replace(path)
     finally:
-        tmp.unlink(missing_ok=True)
+        _discard(src)
+        _discard(tmp)
     return total
+
+
+def _discard(tmp: Path) -> None:
+    """Borra un temporal, si existe, aunque sea de solo lectura."""
+    try:
+        tmp.unlink(missing_ok=True)
+    except PermissionError:  # Windows no borra los de solo lectura
+        tmp.chmod(stat.S_IWUSR)
+        tmp.unlink()
 
 
 def _open_copy(tmp: Path, name: str) -> pymupdf.Document:
@@ -354,15 +387,14 @@ def _open_copy(tmp: Path, name: str) -> pymupdf.Document:
         ) from e
 
 
-def _save_appended(doc: pymupdf.Document, name: str) -> None:
-    """Guardado incremental que rechaza los PDF dañados.
+def _reject_damaged(doc: pymupdf.Document, name: str) -> None:
+    """Rechaza el PDF si MuPDF lo ha reparado o no encuentra sus páginas.
 
-    MuPDF los repara sin avisar, al abrirlos o al guardarlos, y puede perder
-    páginas: guardar el resultado sustituiría el original por uno incompleto.
+    MuPDF los repara sin avisar, al abrirlos, al cambiarlos o al guardarlos, y
+    puede perder páginas: guardar el resultado sustituiría el original por uno
+    incompleto.
     """
-    if not doc.is_repaired:
-        doc.saveIncr()
-    if doc.is_repaired:
+    if doc.is_repaired or not doc.page_count:
         raise ValueError(
             f"No se puede ampliar '{name}': el PDF está dañado y se podría "
             "perder parte de su contenido"

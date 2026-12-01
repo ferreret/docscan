@@ -177,6 +177,12 @@ que ya tenía:
 - **Falla** si el PDF existente no se puede validar. Pasa, por ejemplo, con
   fuentes sin incrustar, formularios o ficheros adjuntos. La validación solo
   aprueba lo que sabe comprobar, así que puede rechazar un PDF que sí cumple.
+- **Falla** si se detectan daños en el PDF existente: al convertirlo se perdería
+  lo que no se puede leer.
+- **Falla** si el PDF existente está protegido, aunque se abra sin contraseña.
+  PDF/A no admite cifrado y DocScan no quita la protección. Para seguir, quítala
+  con la clave del propietario, usa otro nombre de fichero o elige **Ninguna** en
+  *Conformidad PDF/A*: así se amplía y sigue protegido.
 - **Se conservan** los enlaces, el título, el autor y el resto de datos básicos.
 - **Se quitan**, porque la norma no los admite, las anotaciones ocultas, el
   JavaScript del documento, las presentaciones alternativas y los metadatos XMP
@@ -253,9 +259,30 @@ reintento no duplica páginas ni crea ficheros `_1`.
 Con un modo multipágina y «Fusionar», las páginas que acaban con el mismo
 nombre se juntan en un fichero aunque no sean consecutivas o lleguen en otro
 lote. Es el archivo «un TIFF por número de petición» de las Apps del Hospital
-Arnau de Vilanova. El fichero se reescribe de forma atómica: un fallo a mitad
-no lo deja corrupto. El PDF por página también se amplía de forma atómica (ver
-[Imágenes de salida](#imagenes-de-salida)).
+Arnau de Vilanova. El fichero se amplía de forma atómica, también el PDF por
+página: un fallo a mitad no lo deja corrupto.
+
+#### Ampliar un PDF
+
+Vale para el modo `pdf`, por lote o por documento, y para el
+[PDF por página](#imagenes-de-salida):
+
+- **Sin PDF/A**, las páginas se añaden sin reescribir lo anterior. Se conservan las
+  páginas, los enlaces, los marcadores, los adjuntos, los metadatos y la protección,
+  con las mismas claves y restricciones.
+- **Con PDF/A**, que solo existe en el modo `pdf`, se convierte el fichero entero (ver
+  [Conformidad PDF/A](#conformidad-pdfa)).
+- El PDF conserva sus permisos. En Linux también se puede ampliar uno de solo lectura.
+  Mientras se amplía, la copia de seguridad y los temporales de PDF/A pueden tener un
+  momento los permisos por defecto. Si el contenido es confidencial, limita el acceso
+  a la carpeta de destino.
+
+**La transferencia falla** con el motivo, y el PDF queda como estaba, si:
+
+- pide contraseña para abrirlo;
+- se detectan daños, porque se podría perder contenido. Con PDF/A se detectan más:
+  sin PDF/A no hace falta, porque no se reescribe lo que ya tenía el fichero;
+- con PDF/A, está protegido aunque se abra sin contraseña.
 
 ## Transferencia avanzada
 

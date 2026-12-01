@@ -13,6 +13,8 @@ que valida las salidas en el CI (``tests/test_pdfa_verapdf.py``).
 from __future__ import annotations
 
 import logging
+import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -75,10 +77,11 @@ def save_as_pdfa(src: Path, dst: Path, conformance: str, name: str) -> None:
         dst: PDF/A de salida. Solo se escribe si es conforme.
         conformance: Valor de ``pdf_conformance`` (una clave de
             ``PDFA_LEVELS``).
-        name: Nombre final del fichero, para el log.
+        name: Nombre final del fichero, para el log y los errores.
 
     Raises:
-        PdfAConformanceError: Si falta pikepdf o el resultado no es conforme.
+        PdfAConformanceError: Si falta pikepdf, ``src`` está protegido o
+            dañado, o el resultado no es conforme.
     """
     label = conformance_label(conformance)
     try:
@@ -90,12 +93,15 @@ def save_as_pdfa(src: Path, dst: Path, conformance: str, name: str) -> None:
         ) from e
 
     with pikepdf.open(src) as pdf:
+        _reject_protected(pdf, label, name)
+        _reject_damaged(pdf, label, name)
         _drop_mupdf_banner(pdf, pikepdf)
         try:
             report = pdfa.save(pdf, dst, PDFA_LEVELS[conformance])
         except pdfa.PdfaError as e:
             raise PdfAConformanceError(
-                f"El resultado no cumple {label} [{_reasons(e.report)}]"
+                f"El resultado no cumple {label} "
+                f"[{_reasons(e.report, (src, dst), name)}]"
             ) from e
 
     removed = _removed_content(report.prepared)
@@ -103,6 +109,41 @@ def save_as_pdfa(src: Path, dst: Path, conformance: str, name: str) -> None:
         log.warning(
             "%s: para cumplir %s se ha quitado: %s", name, label, ", ".join(removed)
         )
+
+
+def _reject_protected(pdf: Any, label: str, name: str) -> None:
+    """Rechaza un PDF cifrado, aunque se abra sin contraseña.
+
+    PDF/A no admite cifrado y pikepdf lo quita al convertir, con lo que se
+    pierden las restricciones. Decisión de Nicolás (2026-12-01): no se quita
+    la protección que puso otra persona.
+    """
+    if pdf.is_encrypted:
+        raise PdfAConformanceError(
+            f"No se puede convertir '{name}' a {label}: está protegido y PDF/A "
+            "no admite cifrado. Quita la protección con la clave del "
+            "propietario, usa otro nombre de fichero o, para ampliarlo sin "
+            "PDF/A, deja «Conformidad PDF/A» en «Ninguna» en Configurador → "
+            "Transferencia"
+        )
+
+
+def _reject_damaged(pdf: Any, label: str, name: str) -> None:
+    """Rechaza el PDF si qpdf ha tenido que reparar algo al leerlo.
+
+    Al convertirlo se escribe entero, y lo que no se puede leer desaparece: el
+    resultado puede ser un PDF/A conforme sin algunas páginas o sin los
+    marcadores. MuPDF no detecta todos estos daños.
+    """
+    len(pdf.objects)  # carga todos los objetos: si no, faltan avisos
+    warnings = pdf.get_warnings()
+    if not warnings:
+        return
+    log.debug("%s: avisos de qpdf: %s", name, warnings[:_MAX_REASONS])
+    raise PdfAConformanceError(
+        f"No se puede convertir '{name}' a {label}: el PDF está dañado y se "
+        "podría perder parte de su contenido"
+    )
 
 
 def _drop_mupdf_banner(pdf: Any, pikepdf: Any) -> None:
@@ -121,10 +162,20 @@ def _drop_mupdf_banner(pdf: Any, pikepdf: Any) -> None:
         del pdf.Root["/Info"]
 
 
-def _reasons(report: Any) -> str:
-    """Primeros motivos distintos del rechazo, con longitud acotada."""
+def _reasons(report: Any, temporaries: tuple[Path, ...] = (), name: str = "") -> str:
+    """Primeros motivos distintos del rechazo, con longitud acotada.
+
+    Donde pikepdf pone la ruta de un fichero provisional se pone ``name``.
+    También la del suyo, ``.pikepdf.{nombre}.{token}``.
+    """
     found = list(dict.fromkeys(f"{f.rule}: {f.message}" for f in report.findings))
     text = "; ".join(found[:_MAX_REASONS]) or report.verdict
+    for path in temporaries:
+        pattern = (
+            rf"({re.escape(str(path.parent) + os.sep)})?"
+            rf"(\.pikepdf\.)?{re.escape(path.name)}(\.[0-9a-f]+)?"
+        )
+        text = re.sub(pattern, lambda _: name, text)
     if len(found) > _MAX_REASONS:
         text += f"; y {len(found) - _MAX_REASONS} más"
     if len(text) > _MAX_REASONS_LENGTH:

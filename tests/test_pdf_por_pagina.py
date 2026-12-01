@@ -107,8 +107,11 @@ def _assert_only(folder: Path, *names: str) -> None:
     assert sorted(p.name for p in folder.iterdir()) == sorted(names)
 
 
-def _foreign_pdf(path: Path, **save) -> bytes:
-    """PDF de otro programa, con todo lo que no se puede perder al ampliarlo."""
+def _foreign_pdf(path: Path, *, attachment: bool = True, **save) -> bytes:
+    """PDF de otro programa, con todo lo que no se puede perder al ampliarlo.
+
+    PDF/A no admite su adjunto: para convertirlo, ``attachment=False``.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     with pymupdf.open() as doc:
         for _ in range(3):
@@ -122,7 +125,8 @@ def _foreign_pdf(path: Path, **save) -> bytes:
         )
         doc.set_metadata({"title": "Expediente", "author": "Archivo"})
         doc.set_toc([[1, "Portada", 1]])
-        doc.embfile_add("nota.txt", b"adjunto")
+        if attachment:
+            doc.embfile_add("nota.txt", b"adjunto")
         doc.save(path, **save)
     return path.read_bytes()
 
