@@ -27,6 +27,10 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 >   *Nombre por* y los campos del CSV que llevan coma.
 > - **Scripts que leen `app.transfer_config`**: el modo `"pdfa"` aparece ahora como
 >   `"pdf"`, con `pdf_conformance` a `"PdfA2b"`.
+> - **Apps con una opción de Transferencia desconocida**, por ejemplo importadas o
+>   editadas a mano: ahora **la transferencia falla** sin escribir nada y dice qué
+>   hay que cambiar. Antes exportaba con otro comportamiento. Los valores que ofrecen
+>   el Configurador y el AI Mode, también en versiones anteriores, siguen valiendo.
 > - **Al volver a la v0.1.12 o a una anterior**, o al importar en ella una App guardada
 >   con esta versión, la conformidad se ignora y sale un PDF corriente.
 
@@ -55,6 +59,13 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
   todas iban en JPEG, y las que venían de un TIFF, en color. Con una página A4
   sintética a 300 DPI, cargada de un TIFF, el PDF pasó de 942 a 39 KB en blanco y
   negro; en gris solo bajó un 2 %. También afecta a `ImageLib.merge_to_pdf`.
+- **La transferencia rechaza las opciones con un valor desconocido**, como ya hacía
+  con el modo y con la conformidad PDF/A. Antes las trataba como otro valor sin
+  avisar: con `skip` en *Si ya existe* creaba copias; con un valor desconocido en
+  *Página separadora*, exportaba las hojas separadoras, y con `Script` en *Nombre
+  por*, no usaba el script. También comprueba *Agrupación*, *Color* y *Compresión
+  TIFF*. Solo rechaza las opciones que influyen en esa transferencia. Las vacías o
+  `null` siguen como antes.
 
 ### 🐛 Corregido
 
