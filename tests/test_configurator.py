@@ -460,6 +460,59 @@ class TestTransferTab:
         assert config["mode"] == "csv"
         assert config["csv_fields"] == ["ref", "tipo"]
 
+    @pytest.mark.parametrize(
+        ("transfer", "conformance"),
+        [
+            ({"mode": "pdf"}, "None"),
+            ({"mode": "pdf", "pdf_conformance": "pdfa1b"}, "PdfA1b"),
+            ({"mode": "pdfa"}, "PdfA2b"),  # modo antiguo
+            ({"mode": "pdfa", "pdf_conformance": "PdfA1b"}, "PdfA1b"),
+            # Un valor desconocido no se cambia por «Ninguna» al guardar.
+            ({"mode": "pdf", "pdf_conformance": "PdfA9z"}, "PdfA9z"),
+        ],
+    )
+    def test_conformidad_pdfa_ida_y_vuelta(
+        self, qtbot, sample_app, transfer, conformance
+    ):
+        sample_app.transfer_json = json.dumps(transfer)
+        tab = TransferTab(sample_app)
+        qtbot.addWidget(tab)
+        assert tab._mode_combo.currentText() == "pdf"
+        assert tab._pdf_conformance_combo.currentData() == conformance
+
+        tab.apply_to(sample_app)
+        config = json.loads(sample_app.transfer_json)
+        assert (config["mode"], config["pdf_conformance"]) == ("pdf", conformance)
+
+    def test_guardar_cambia_el_pdf_por_pagina_por_original(self, qtbot, sample_app):
+        """Por esto ``conformance_problem`` no propone usar el Configurador.
+
+        El Configurador no tiene el formato ``pdf`` (solo lo pone el AI Mode)
+        y lo pierde al guardar. Si se corrige, hay que revisar ese mensaje y
+        la sección «Conformidad PDF/A» del manual. La conformidad se conserva.
+        """
+        sample_app.transfer_json = json.dumps(
+            {"mode": "folder", "output_format": "pdf", "pdf_conformance": "PdfA2b"}
+        )
+        tab = TransferTab(sample_app)
+        qtbot.addWidget(tab)
+        assert tab._pdf_group.isHidden()
+
+        tab.apply_to(sample_app)
+        config = json.loads(sample_app.transfer_json)
+        assert config["output_format"] == ""
+        assert config["pdf_conformance"] == "PdfA2b"
+
+    def test_ya_no_se_ofrece_el_modo_pdfa(self, qtbot, sample_app):
+        tab = TransferTab(sample_app)
+        qtbot.addWidget(tab)
+        combo = tab._mode_combo
+        modes = [combo.itemText(i) for i in range(combo.count())]
+        assert modes == ["folder", "pdf", "tiff", "csv"]
+        for mode in modes:
+            combo.setCurrentText(mode)
+            assert tab._pdf_group.isHidden() is (mode != "pdf")
+
     def test_documentos_y_script_de_nombre_ida_y_vuelta(self, qtbot, sample_app):
         """Lote 6: las claves nuevas no se pierden al guardar."""
         sample_app.transfer_json = json.dumps(

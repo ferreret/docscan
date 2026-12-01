@@ -20,6 +20,7 @@ from typing import Any
 from PySide6.QtCore import QCoreApplication, QSettings
 
 from app.services.event_config import has_code
+from app.services.pdfa_service import NO_CONFORMANCE
 from app.services.transfer_service import parse_transfer_config
 
 log = logging.getLogger(__name__)
@@ -118,7 +119,7 @@ def _outputs_pdf(app: Any) -> bool:
     cfg = _transfer_config(app)
     if cfg is None:
         return False
-    return cfg.mode in ("pdf", "pdfa") or cfg.output_format.lower() == "pdf"
+    return cfg.mode == "pdf" or cfg.output_format.lower() == "pdf"
 
 
 def remembered_scanner(app_id: int) -> str:
@@ -169,9 +170,7 @@ def format_tag(app: Any) -> str | None:
     if cfg is None or not cfg.standard_enabled or not cfg.destination.strip():
         return None
     if cfg.mode == "pdf":
-        return "PDF"
-    if cfg.mode == "pdfa":
-        return "PDF/A"
+        return "PDF" if cfg.pdf_conformance == NO_CONFORMANCE else "PDF/A"
     if cfg.mode == "csv":
         return "CSV"
     fmt = cfg.output_format or getattr(app, "output_format", "") or "tiff"

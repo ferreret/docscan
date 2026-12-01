@@ -284,7 +284,11 @@ APPS = [
         "Contratos y documentación de RR. HH.",
         {
             "pipeline": [PIPELINE[0], PIPELINE[2]],
-            "transfer": {"mode": "pdfa", "destination": "/archivo/rrhh"},
+            "transfer": {
+                "mode": "pdf",
+                "pdf_conformance": "PdfA2b",
+                "destination": "/archivo/rrhh",
+            },
             "group": "Recursos humanos",
         },
     ),
@@ -529,7 +533,7 @@ class Shooter:
         dlg = AppConfigurator(self._app(), self.sf)
         # Transferencia es larga: que se vean el script de nombre y el grupo
         # «Documentos» (un fichero por documento) sin desplazarse.
-        dlg.resize(1100, 1160 if name == "configurator_transfer" else 780)
+        dlg.resize(1100, 1210 if name == "configurator_transfer" else 780)
         dlg.show()
         dlg._tabs.setCurrentIndex(self._CONFIG_TABS[name])
         if name == "configurator_events":

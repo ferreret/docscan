@@ -41,8 +41,7 @@ Copia los ficheros procesados a una carpeta de destino con patrón de nombres co
 | Modo | Qué genera |
 |------|-----------|
 | `folder` | Un fichero por página en la carpeta de destino (con conversión de formato opcional) |
-| `pdf` | PDF multipágina, por lote o por documento |
-| `pdfa` | PDF/A (archivable), por lote o por documento |
+| `pdf` | PDF multipágina, por lote o por documento, con [conformidad PDF/A](#conformidad-pdfa) opcional |
 | `tiff` | TIFF multipágina, por lote o por documento |
 | `csv` | Un CSV con los campos de indexación |
 
@@ -59,7 +58,7 @@ transferirla:
 | PNG | .png | Sin pérdida, compresión 0-9 |
 
 También se pueden cambiar los DPI y el color (original, gris o B/N). Para PDF y
-PDF/A se usan los modos `pdf` y `pdfa`.
+PDF/A se usa el modo `pdf`.
 
 !!! info "Group4 es solo blanco y negro"
     Como en FlexibarNET 10, un TIFF cuyas páginas son todas blanco y negro se
@@ -71,19 +70,70 @@ grupo «Imágenes de salida».
 
 ### Opciones PDF y CSV
 
-- **Opciones PDF** (modos `pdf` y `pdfa`): *DPI del PDF* (200 por defecto, de 72
-  a 600) y *Calidad JPEG* de las imágenes dentro del PDF (85).
+- **Opciones PDF** (modo `pdf`): *DPI del PDF* (200 por defecto, de 72 a 600),
+  *Calidad JPEG* de las imágenes dentro del PDF (85) y
+  [*Conformidad PDF/A*](#conformidad-pdfa).
+- **Compresión de las páginas en el PDF**, también sin PDF/A: las páginas en
+  blanco y negro puro van a 1 bit en CCITT G4, sin pérdida; las grises, en JPEG
+  de un canal, y las de color, en JPEG. La calidad JPEG no afecta al blanco y
+  negro.
 - **Opciones CSV** (modo `csv`): *Separador* (`;` por defecto) y *Campos*, los
   campos de indexación que forman las columnas, separados por coma. Vacío = los
   de la primera página. El CSV lleva además `page_index` e `image_path`, una
   fila por página, y su nombre sale siempre del patrón, nunca del script de
   nombre.
 
+### Conformidad PDF/A
+
+PDF/A (ISO 19005) es un PDF restringido para que se vea igual dentro de muchos
+años. Lo piden administraciones, hospitales y archivos. Se elige en **Opciones
+PDF** y solo afecta al modo `pdf`:
+
+| Opción | Cuándo usarla |
+|--------|---------------|
+| Ninguna | Por defecto: PDF corriente |
+| PDF/A-1b | Cuando el cliente lo pide por su nombre. Es el más exigido en licitaciones |
+| PDF/A-2b | En los demás casos. Admite más contenido al ampliar ficheros, por ejemplo transparencias |
+
+No se ofrecen los niveles «a» ni «u»: piden una estructura o un texto que las
+páginas escaneadas no tienen.
+
+El fichero se valida después de guardarlo. **Si no cumple el nivel, la
+transferencia falla** y muestra el motivo entre corchetes: nunca se entrega un
+PDF corriente en lugar del PDF/A pedido. El destino queda como estaba.
+
+Con «Fusionar» se convierte el fichero entero cada vez que se amplía, incluido lo
+que ya tenía:
+
+- **Falla** si el PDF existente no se puede validar. Pasa, por ejemplo, con
+  fuentes sin incrustar, formularios o ficheros adjuntos. La validación solo
+  aprueba lo que sabe comprobar, así que puede rechazar un PDF que sí cumple.
+- **Se conservan** los enlaces, el título, el autor y el resto de datos básicos.
+- **Se quitan**, porque la norma no los admite, las anotaciones ocultas, el
+  JavaScript del documento, las presentaciones alternativas y los metadatos XMP
+  no estándar. Si se quita algo, se avisa en el panel Log.
+
+Los ficheros que crean los scripts con `ImageLib` **no** heredan este nivel: son
+PDF corrientes. Tampoco está disponible para un PDF por página (modo `folder` con
+formato `pdf`, que solo se puede configurar con el AI Mode): esa combinación hace
+fallar la transferencia. Para generar PDF/A, usa el modo `pdf`. Para seguir con un
+PDF por página sin PDF/A, pide al AI Mode que ponga `pdf_conformance` en `None` y
+conserve lo demás. No lo quites desde el Configurador: al guardar, cambia el formato
+PDF por «(original)».
+
+!!! warning "Apps con el antiguo modo `pdfa`"
+    Hasta la v0.1.12, `pdfa` generaba un PDF corriente y, con «Fusionar», borraba
+    contenido del PDF existente, como los enlaces, los adjuntos y el título. Esas
+    Apps pasan a usar el modo `pdf` con **PDF/A-2b**, sin tocar nada. Los ficheros
+    ya exportados no cambian y **no son PDF/A**. Si una App guardada con esta
+    versión se abre en la v0.1.12 o una anterior, la conformidad se ignora y sale
+    un PDF corriente.
+
 ### Documentos
 
 Un **documento** es el tramo de páginas que va de una página separadora a la
 siguiente (ver [Pipeline](pipeline.md#separador-de-documento)). En los modos
-`pdf`, `pdfa` y `tiff`, la **agrupación** decide si sale un fichero por lote o
+`pdf` y `tiff`, la **agrupación** decide si sale un fichero por lote o
 uno **por documento**. Sin separadores, el lote entero es un documento y
 ambas opciones dan lo mismo.
 
@@ -92,7 +142,7 @@ La **página separadora** puede:
 - **Incluirse** (por defecto): es la portada del documento, como en
   FlexibarNET 10.
 - **Descartarse**: es una hoja separadora que no se transfiere. Vale para
-  `folder`, `pdf`, `pdfa` y `tiff`; en `csv` no aparece el grupo Documentos.
+  `folder`, `pdf` y `tiff`; en `csv` no aparece el grupo Documentos.
 
 Con la página separadora descartada, la transferencia no empieza si:
 

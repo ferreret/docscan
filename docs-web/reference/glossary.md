@@ -19,7 +19,7 @@
 | **Panel de verificación** | Panel propio de una aplicación, escrito en Python (subclase de `VerificationPanel`), que se muestra en la pestaña Verificación del Workbench y puede bloquear la transferencia |
 | **Barra del visor** | Franja bajo el visor con zoom, rotación, exclusión, separador, borrado y el contador de página. El visor resalta los barcodes con un recuadro |
 | **Transferencia** | Exportación de documentos procesados al destino |
-| **Agrupación** | En PDF, PDF/A y TIFF multipágina: un fichero por lote o un fichero por documento |
+| **Agrupación** | En PDF y TIFF multipágina: un fichero por lote o un fichero por documento |
 | **Script de nombre** | Función `file_name(page, document, batch, app)` que da la subruta de cada fichero cuando el nombre es *por script* en lugar de por patrón |
 | **Worker desatendido** | Proceso sin interfaz (`python -m docscan_worker`) que vigila una carpeta o procesa lotes pendientes y los transfiere por el mismo camino que el Workbench |
 | **Modo directo** | Arranque `main.py --direct-mode "Aplicación"`: escanea, procesa y transfiere sin abrir ventanas |
@@ -33,6 +33,6 @@
 | **TWAIN/WIA** | Interfaces de escáneres en Windows |
 | **Fernet** | Cifrado AES-128-CBC + HMAC-SHA256 para API keys |
 | **WAL mode** | Write-Ahead Logging — modo de SQLite para concurrencia |
-| **PDF/A** | Formato PDF para archivo a largo plazo |
+| **PDF/A** | Formato PDF para archivo a largo plazo (ISO 19005). DocScan genera los niveles 1b y 2b |
 | **ScriptStep** | Paso del pipeline con lógica Python personalizada |
 | **PipelineContext** | Objeto de control de flujo disponible en scripts |

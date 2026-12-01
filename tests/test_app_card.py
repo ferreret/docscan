@@ -144,7 +144,15 @@ class TestEtiquetas:
         ("transfer", "esperado"),
         [
             ({"mode": "pdf", "destination": "/out"}, "PDF"),
-            ({"mode": "pdfa", "destination": "/out"}, "PDF/A"),
+            ({"mode": "pdfa", "destination": "/out"}, "PDF/A"),  # modo antiguo
+            (
+                {"mode": "pdf", "destination": "/out", "pdf_conformance": "PdfA1b"},
+                "PDF/A",
+            ),
+            (
+                {"mode": "tiff", "destination": "/out", "pdf_conformance": "PdfA1b"},
+                "TIFF",
+            ),
             ({"mode": "csv", "destination": "/out"}, "CSV"),
             ({"mode": "folder", "destination": "/out", "output_format": "png"}, "PNG"),
             ({"mode": "folder", "destination": "/out"}, "TIFF"),  # el de la App

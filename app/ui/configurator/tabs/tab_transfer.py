@@ -24,6 +24,12 @@ from PySide6.QtWidgets import (
 
 from app.models.application import Application
 from app.services.external_editor_service import detect_editor, edit_script
+from app.services.pdfa_service import (
+    NO_CONFORMANCE,
+    PDFA_LEVELS,
+    conformance_label,
+    upgrade_pdf_mode,
+)
 from app.ui.widgets.code_editor import CodeEditor
 
 _SENTINEL_ORIGINAL = "(original)"
@@ -92,12 +98,12 @@ class TransferTab(QWidget):
         gen_form.addRow("", self._enabled_check)
 
         self._mode_combo = QComboBox()
-        self._mode_combo.addItems(["folder", "pdf", "pdfa", "tiff", "csv"])
+        self._mode_combo.addItems(["folder", "pdf", "tiff", "csv"])
         self._mode_combo.setToolTip(
             self.tr(
                 "folder = un fichero por página en la carpeta destino\n"
-                "pdf = PDF multipágina (por lote o por documento)\n"
-                "pdfa = PDF/A (archivable)\n"
+                "pdf = PDF multipágina (por lote o por documento),\n"
+                "con conformidad PDF/A opcional\n"
                 "tiff = TIFF multipágina (por lote o por documento)\n"
                 "csv = exporta índices a fichero CSV"
             )
@@ -341,7 +347,7 @@ class TransferTab(QWidget):
 
         main_layout.addWidget(self._output_group)
 
-        # ── Grupo: Opciones PDF (solo modos pdf/pdfa) ──
+        # ── Grupo: Opciones PDF (solo modo pdf) ──
         self._pdf_group = QGroupBox(self.tr("Opciones PDF"))
         pdf_form = QFormLayout(self._pdf_group)
         pdf_form.setVerticalSpacing(8)
@@ -366,6 +372,23 @@ class TransferTab(QWidget):
             )
         )
         pdf_form.addRow(self.tr("Calidad JPEG:"), self._pdf_jpeg_quality_spin)
+
+        self._pdf_conformance_combo = QComboBox()
+        self._pdf_conformance_combo.addItem(self.tr("Ninguna"), NO_CONFORMANCE)
+        for conformance in PDFA_LEVELS:
+            self._pdf_conformance_combo.addItem(
+                conformance_label(conformance), conformance
+            )
+        self._pdf_conformance_combo.setToolTip(
+            self.tr(
+                "PDF/A (ISO 19005) es el PDF para archivo a largo plazo.\n"
+                "PDF/A-1b: el más exigido en licitaciones. No admite\n"
+                "transparencias.\n"
+                "PDF/A-2b: más flexible al ampliar ficheros con «Fusionar».\n"
+                "Si el fichero no cumple el nivel, la transferencia falla."
+            )
+        )
+        pdf_form.addRow(self.tr("Conformidad PDF/A:"), self._pdf_conformance_combo)
 
         main_layout.addWidget(self._pdf_group)
 
@@ -422,7 +445,7 @@ class TransferTab(QWidget):
     def _on_mode_changed(self, mode: str) -> None:
         """Muestra/oculta grupos según el modo de transferencia."""
         is_folder = mode == "folder"
-        is_pdf = mode in ("pdf", "pdfa")
+        is_pdf = mode == "pdf"
         is_tiff = mode == "tiff"
         is_csv = mode == "csv"
         # En TIFF multipágina valen color, DPI y compresión, no el formato.
@@ -489,8 +512,18 @@ class TransferTab(QWidget):
         except Exception:
             config = {}
 
+        mode, conformance = upgrade_pdf_mode(
+            config.get("mode", "folder"), config.get("pdf_conformance")
+        )
         self._enabled_check.setChecked(config.get("standard_enabled", True))
-        self._mode_combo.setCurrentText(config.get("mode", "folder"))
+        self._mode_combo.setCurrentText(mode)
+        if self._pdf_conformance_combo.findData(conformance) < 0:
+            # Valor desconocido: se conserva para que la transferencia lo
+            # rechace; con «Ninguna» saldría un PDF corriente sin avisar.
+            self._pdf_conformance_combo.addItem(conformance, conformance)
+        self._pdf_conformance_combo.setCurrentIndex(
+            self._pdf_conformance_combo.findData(conformance)
+        )
         self._dest_edit.setText(config.get("destination", ""))
         self._pattern_edit.setText(
             config.get("filename_pattern", "{batch_id}_{page_index:04d}")
@@ -584,5 +617,6 @@ class TransferTab(QWidget):
             "output_tiff_compression": self._out_tiff_comp.currentText(),
             "output_png_compression": self._out_png_comp.value(),
             "pdf_jpeg_quality": self._pdf_jpeg_quality_spin.value(),
+            "pdf_conformance": self._pdf_conformance_combo.currentData(),
         }
         app.transfer_json = json.dumps(config)

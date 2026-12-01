@@ -147,7 +147,7 @@ _APP_CONFIG_PROPERTIES = {
             "standard_enabled": {"type": "boolean", "default": True},
             "mode": {
                 "type": "string",
-                "enum": ["folder", "pdf", "pdfa", "tiff", "csv"],
+                "enum": ["folder", "pdf", "tiff", "csv"],
             },
             "destination": {"type": "string"},
             "filename_pattern": {"type": "string"},
@@ -179,6 +179,11 @@ _APP_CONFIG_PROPERTIES = {
             "output_bw_threshold": {"type": "integer", "minimum": 0, "maximum": 255},
             "pdf_dpi": {"type": "integer", "minimum": 72, "maximum": 600},
             "pdf_jpeg_quality": {"type": "integer", "minimum": 1, "maximum": 100},
+            "pdf_conformance": {
+                "type": "string",
+                "enum": ["None", "PdfA1b", "PdfA2b"],
+                "default": "None",
+            },
             "csv_separator": {"type": "string"},
             "csv_fields": {"type": "array", "items": {"type": "string"}},
         },
@@ -418,8 +423,8 @@ Controls how pages are exported. Two mechanisms: standard transfer (config-based
 
 ### Standard transfer (config-based, NO scripting needed):
 - standard_enabled (bool, default true): Enable standard transfer. If false, only on_transfer_advanced runs.
-- mode: "folder" (one file per page), "pdf" / "pdfa" (multi-page PDF), "tiff" (multi-page TIFF), "csv" (export metadata)
-- grouping (pdf, pdfa, tiff): "batch" (one file per batch, default) or "document" (one file per logical document)
+- mode: "folder" (one file per page), "pdf" (multi-page PDF, see pdf_conformance for PDF/A), "tiff" (multi-page TIFF), "csv" (export metadata)
+- grouping (pdf, tiff): "batch" (one file per batch, default) or "document" (one file per logical document)
 - separator_page: "include" (the separator page is the document cover, default) or "exclude" (a separator sheet that is not exported)
 - destination: ABSOLUTE path string, e.g., "/media/user/export/" or "D:\\export". Never use "~",
   environment variables or relative paths. If you do not know the absolute path, ask the user for it
@@ -453,9 +458,17 @@ Controls how pages are exported. Two mechanisms: standard transfer (config-based
 - output_png_compression: 0-9 (default 6)
 - output_bw_threshold: 0-255 (default 128) — threshold for B/W conversion on export
 
-### PDF options (when mode is "pdf" or "pdfa"):
+### PDF options (when mode is "pdf"):
 - pdf_dpi: 72-600 (default 200)
-- pdf_jpeg_quality: 1-100 (default 85)
+- pdf_jpeg_quality: 1-100 (default 85). Pure black and white pages are stored losslessly (CCITT G4).
+- pdf_conformance: PDF/A level of the output file (exact values):
+  - "None" (default): regular PDF.
+  - "PdfA1b": PDF/A-1b. Use it when the customer asks for that level by name.
+  - "PdfA2b": PDF/A-2b. More flexible when appending to existing files.
+  If the result does not conform, the transfer FAILS: it never delivers a regular PDF instead.
+  Only for mode "pdf". With mode "folder" and output_format "pdf" the transfer fails.
+  Apps saved with the old mode "pdfa" mean mode "pdf" + pdf_conformance "PdfA2b": never write "pdfa".
+  Files that scripts create with ImageLib do NOT get this level.
 
 ### CSV options (when mode is "csv"):
 - csv_separator: default ";"

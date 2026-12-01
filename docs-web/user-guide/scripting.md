@@ -59,7 +59,7 @@ scripts:
    (ver [Pipeline](pipeline.md#separador-de-documento)). La página que la
    cumple queda marcada como separadora (`page.is_separator`) con el valor del
    código (`page.separator_value`).
-2. En **Transferencia**, elige un modo multipágina (`pdf`, `pdfa` o `tiff`),
+2. En **Transferencia**, elige un modo multipágina (`pdf` o `tiff`),
    *Un fichero por documento* y un patrón con `{separator}`, por ejemplo
    `{separator}_{batch_id}` (ver [Transferencia](transfer.md)).
 

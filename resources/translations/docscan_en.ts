@@ -2480,17 +2480,17 @@ GET = sends the data as query parameters</translation>
 <context>
     <name>TransferTab</name>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="77"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="83"/>
         <source>Configuración general</source>
         <translation>General configuration</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="82"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="88"/>
         <source>Habilitar transferencia estándar</source>
         <translation>Enable standard transfer</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="85"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="91"/>
         <source>Si está desmarcado, solo se ejecutará el evento
 on_transfer_advanced (si está definido).
 Útil cuando la transferencia se gestiona íntegramente por script.</source>
@@ -2499,33 +2499,46 @@ will be executed (if defined).
 Useful when the transfer is fully managed by script.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="105"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="104"/>
+        <source>folder = un fichero por página en la carpeta destino
+pdf = PDF multipágina (por lote o por documento),
+con conformidad PDF/A opcional
+tiff = TIFF multipágina (por lote o por documento)
+csv = exporta índices a fichero CSV</source>
+        <translation>folder = one file per page in the destination folder
+pdf = multipage PDF (per batch or per document),
+with optional PDF/A conformance
+tiff = multipage TIFF (per batch or per document)
+csv = exports indexes to a CSV file</translation>
+    </message>
+    <message>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="111"/>
         <source>Modo:</source>
         <translation>Mode:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="114"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="120"/>
         <source>Carpeta donde se depositan los archivos transferidos</source>
         <translation>Folder where transferred files are placed</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="117"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="123"/>
         <source>Examinar…</source>
         <translation>Browse...</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="119"/>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="480"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="125"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="503"/>
         <source>Seleccionar carpeta de destino</source>
         <translation>Select destination folder</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="122"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="128"/>
         <source>Destino:</source>
         <translation>Destination:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="175"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="181"/>
         <source>Plantilla para nombrar los archivos.
 Variables disponibles:
   {batch_id} — ID del lote
@@ -2548,57 +2561,44 @@ Available variables:
 Example: {fecha_lote}/{first_barcode}_{page_index:04d}</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="124"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="130"/>
         <source>Crear subdirectorios por lote</source>
         <translation>Create subdirectories per batch</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="126"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="132"/>
         <source>Crea una subcarpeta por cada lote (ej: batch_123/)</source>
         <translation>Creates a subfolder for each batch (e.g.: batch_123/)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="130"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="136"/>
         <source>Incluir metadatos JSON</source>
         <translation>Include JSON metadata</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="133"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="139"/>
         <source>Genera un fichero .json junto a cada archivo
 con barcodes, texto OCR y campos de indexación.</source>
         <translation>Generates a .json file alongside each file
 with barcodes, OCR text, and indexing fields.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="98"/>
-        <source>folder = un fichero por página en la carpeta destino
-pdf = PDF multipágina (por lote o por documento)
-pdfa = PDF/A (archivable)
-tiff = TIFF multipágina (por lote o por documento)
-csv = exporta índices a fichero CSV</source>
-        <translation>folder = one file per page in the destination folder
-pdf = multipage PDF (per batch or per document)
-pdfa = PDF/A (archivable)
-tiff = multipage TIFF (per batch or per document)
-csv = exports indexes to a CSV file</translation>
-    </message>
-    <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="141"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="147"/>
         <source>Sufijo numérico (archivo_1, archivo_2…)</source>
         <translation>Numeric suffix (file_1, file_2…)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="145"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="151"/>
         <source>Sobrescribir el existente</source>
         <translation>Overwrite the existing one</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="149"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="155"/>
         <source>Fusionar (multi-página TIFF/PDF)</source>
         <translation>Merge (multipage TIFF/PDF)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="154"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="160"/>
         <source>Qué hacer si el fichero destino ya existe:
 • Sufijo: crea archivo_1.tiff, archivo_2.tiff…
 • Sobrescribir: reemplaza el fichero existente
@@ -2611,134 +2611,134 @@ csv = exports indexes to a CSV file</translation>
   (for JPG/PNG uses suffix as a fallback)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="161"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="167"/>
         <source>Si ya existe:</source>
         <translation>If it already exists:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="166"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="172"/>
         <source>Nombre de los ficheros</source>
         <translation>File naming</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="188"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="194"/>
         <source>Patrón</source>
         <translation>Pattern</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="189"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="195"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="192"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="198"/>
         <source>Script: una función file_name(page, document, batch, app) calcula la subruta y el nombre. Si devuelve None se usa el patrón; si falla, la transferencia no se hace.</source>
         <translation>Script: a file_name(page, document, batch, app) function computes the subpath and the name. If it returns None the pattern is used; if it fails, the transfer is not performed.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="197"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="203"/>
         <source>Nombre por:</source>
         <translation>Name by:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="198"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="204"/>
         <source>Patrón:</source>
         <translation>Pattern:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="201"/>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="459"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="207"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="482"/>
         <source>Abrir en VS Code</source>
         <translation>Open in VS Code</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="203"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="209"/>
         <source>Editar el script en VS Code con autocompletado y sintaxis</source>
         <translation>Edit the script in VS Code with autocompletion and syntax highlighting</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="224"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="230"/>
         <source>Documentos</source>
         <translation>Documents</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="230"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="236"/>
         <source>Un fichero por lote</source>
         <translation>One file per batch</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="231"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="237"/>
         <source>Un fichero por documento</source>
         <translation>One file per document</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="234"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="240"/>
         <source>Un documento va de una página separadora a la siguiente. Sin separadores, el lote entero es un documento.</source>
         <translation>A document runs from one separator page to the next. Without separators, the whole batch is one document.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="238"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="244"/>
         <source>Agrupación:</source>
         <translation>Grouping:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="243"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="249"/>
         <source>Se incluye (es la portada del documento)</source>
         <translation>Included (it is the document cover)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="246"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="252"/>
         <source>Se descarta (hoja separadora)</source>
         <translation>Discarded (separator sheet)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="248"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="254"/>
         <source>Página separadora:</source>
         <translation>Separator page:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="252"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="258"/>
         <source>Variables de documento en el patrón: {separator}, {document_index} y {document_id}.</source>
         <translation>Document variables in the pattern: {separator}, {document_index} and {document_id}.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="263"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="269"/>
         <source>Imágenes de salida</source>
         <translation>Output images</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="270"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="276"/>
         <source>Convierte las imágenes al copiarlas a la carpeta destino.
 Selecciona (original) para copiar sin modificar.</source>
         <translation>Converts images when copying to the destination folder.
 Select (original) to copy without modification.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="282"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="288"/>
         <source>(original) = se mantiene el formato almacenado
 Seleccionar otro formato convierte al transferir</source>
         <translation>(original) = keeps the stored format
 Selecting another format converts on transfer</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="287"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="293"/>
         <source>Formato:</source>
         <translation>Format:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="297"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="303"/>
         <source>0 = mantener resolución original
 Otro valor redimensiona la imagen proporcionalmente</source>
         <translation>0 = keep original resolution
 Other values resize the image proportionally</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="301"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="307"/>
         <source>DPI:</source>
         <translation>DPI:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="307"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="313"/>
         <source>(original) = sin conversión de color
 grayscale = escala de grises
 bw = blanco y negro (binario)</source>
@@ -2747,92 +2747,115 @@ grayscale = grayscale
 bw = black and white (binary)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="312"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="318"/>
         <source>Color:</source>
         <translation>Color:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="316"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="322"/>
         <source>Solo reduce: color → gris → B/N. No es posible recuperar color a partir de gris o B/N.</source>
         <translation>Only reduces: color → gray → B/W. It is not possible to recover color from gray or B/W.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="327"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="333"/>
         <source>Calidad JPEG de salida (1-100)</source>
         <translation>Output JPEG quality (1-100)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="328"/>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="368"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="334"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="374"/>
         <source>Calidad JPEG:</source>
         <translation>JPEG quality:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="333"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="339"/>
         <source>Compresión TIFF:</source>
         <translation>TIFF compression:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="339"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="345"/>
         <source>Compresión PNG:</source>
         <translation>PNG compression:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="345"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="351"/>
         <source>Opciones PDF</source>
         <translation>PDF options</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="355"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="361"/>
         <source>Resolución al generar páginas PDF desde imágenes</source>
         <translation>Resolution when generating PDF pages from images</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="357"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="363"/>
         <source>DPI del PDF:</source>
         <translation>PDF DPI:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="364"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="370"/>
         <source>Calidad JPEG al codificar imágenes dentro del PDF (1-100)
 Menor = fichero más pequeño, peor calidad</source>
         <translation>JPEG quality when encoding images inside the PDF (1-100)
 Lower = smaller file, worse quality</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="373"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="377"/>
+        <source>Ninguna</source>
+        <translation>None</translation>
+    </message>
+    <message>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="384"/>
+        <source>PDF/A (ISO 19005) es el PDF para archivo a largo plazo.
+PDF/A-1b: el más exigido en licitaciones. No admite
+transparencias.
+PDF/A-2b: más flexible al ampliar ficheros con «Fusionar».
+Si el fichero no cumple el nivel, la transferencia falla.</source>
+        <translation>PDF/A (ISO 19005) is the PDF format for long-term archiving.
+PDF/A-1b: the most requested in tenders. It does not allow
+transparency.
+PDF/A-2b: more flexible when appending to files with “Merge”.
+If the file does not meet the level, the transfer fails.</translation>
+    </message>
+    <message>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="391"/>
+        <source>Conformidad PDF/A:</source>
+        <translation>PDF/A conformance:</translation>
+    </message>
+    <message>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="396"/>
         <source>Opciones CSV</source>
         <translation>CSV options</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="380"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="403"/>
         <source>Carácter delimitador del fichero CSV</source>
         <translation>CSV file delimiter character</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="381"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="404"/>
         <source>Separador:</source>
         <translation>Separator:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="385"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="408"/>
         <source>campo1, campo2 (vacío = auto)</source>
         <translation>field1, field2 (empty = auto)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="389"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="412"/>
         <source>Campos a exportar en el CSV, separados por coma.
 Vacío = exporta todos los campos automáticamente.</source>
         <translation>Fields to export in the CSV, comma-separated.
 Empty = exports all fields automatically.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="393"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="416"/>
         <source>Campos:</source>
         <translation>Fields:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="451"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="474"/>
         <source>Editando en VS Code...</source>
         <translation>Editing in VS Code...</translation>
     </message>
@@ -3058,7 +3081,7 @@ Empty = exports all fields automatically.</translation>
     </message>
     <message>
         <location filename="../../app/ui/workbench/workbench_window.py" line="568"/>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2445"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2446"/>
         <source>Cerrar lote</source>
         <translation>Close batch</translation>
     </message>
@@ -3103,57 +3126,57 @@ Empty = exports all fields automatically.</translation>
         <translation>Scanner error</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="1401"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="1402"/>
         <source>Importar documentos</source>
         <translation>Import documents</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="1482"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="1483"/>
         <source>Procesando...</source>
         <translation>Processing...</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="1610"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="1611"/>
         <source>Error de adquisición</source>
         <translation>Acquisition error</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="1922"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="1923"/>
         <source>Procesando {0} página(s) pendiente(s)...</source>
         <translation>Processing {0} pending page(s)...</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2110"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2111"/>
         <source>No hay más páginas con barcode</source>
         <translation>No more pages with barcode</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2123"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2124"/>
         <source>No hay más páginas pendientes de revisión</source>
         <translation>No more pages pending review</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2163"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2164"/>
         <source>Script de navegación: sin destino</source>
         <translation>Navigation script: no destination</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2182"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2183"/>
         <source>Sin datos</source>
         <translation>No data</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2183"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2184"/>
         <source>No hay páginas para transferir.</source>
         <translation>There are no pages to transfer.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2291"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2292"/>
         <source>Transferencia cancelada</source>
         <translation>Transfer cancelled</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="1819"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="1820"/>
         <source>Ya hay un procesado en curso</source>
         <translation>A processing run is already in progress</translation>
     </message>
@@ -3238,88 +3261,88 @@ Empty = exports all fields automatically.</translation>
         <translation>Scanner reconnected: it is now {0}</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="1378"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="1379"/>
         <source>Escáner no encontrado</source>
         <translation>Scanner not found</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="1380"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="1381"/>
         <source>El escáner {0} ya no está conectado en esa dirección; elígelo en ⚙.</source>
         <translation>Scanner {0} is no longer connected at that address; choose it under ⚙.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="1580"/>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="1861"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="1581"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="1862"/>
         <source>Escaneo cancelado: se conservan {0} página(s)</source>
         <translation>Scan cancelled: {0} page(s) kept</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="1601"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="1602"/>
         <source>Procesamiento cancelado: {0} de {1} páginas</source>
         <translation>Processing cancelled: {0} of {1} pages</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="1865"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="1866"/>
         <source>Escaneo incompleto: revisa el escáner y continúa el lote</source>
         <translation>Incomplete scan: check the scanner and continue the batch</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2093"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2094"/>
         <source>Página {0} de {1}</source>
         <translation>Page {0} of {1}</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2201"/>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2209"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2202"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2210"/>
         <source>Validación fallida</source>
         <translation>Validation failed</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2217"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2218"/>
         <source>Error de validación</source>
         <translation>Validation error</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2218"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2219"/>
         <source>Error en el script de validación:
 {0}</source>
         <translation>Error in the validation script:
 {0}</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2277"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2278"/>
         <source>Validando el lote…</source>
         <translation>Validating the batch…</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2300"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2301"/>
         <source>Confirmar transferencia</source>
         <translation>Confirm transfer</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2301"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2302"/>
         <source>¿Transferir lote con {0} página(s)?</source>
         <translation>Transfer batch with {0} page(s)?</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2359"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2360"/>
         <source>Transferencia completada</source>
         <translation>Transfer completed</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2360"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2361"/>
         <source>Se transfirieron {0} fichero(s)
 Destino: {1}</source>
         <translation>{0} file(s) transferred
 Destination: {1}</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2379"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2380"/>
         <source>Transferencia con errores</source>
         <translation>Transfer with errors</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2380"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2381"/>
         <source>Ficheros: {0}
 Errores:
 {1}</source>
@@ -3328,174 +3351,174 @@ Errors:
 {1}</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2389"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2390"/>
         <source>Error de transferencia</source>
         <translation>Transfer error</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2421"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2422"/>
         <source>Nuevo lote creado</source>
         <translation>New batch created</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2428"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2429"/>
         <source>Sin lote</source>
         <translation>No batch</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2429"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2430"/>
         <source>No hay un lote activo con páginas.</source>
         <translation>There is no active batch with pages.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2436"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2437"/>
         <source>Procesando</source>
         <translation>Processing</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2438"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2439"/>
         <source>Espera a que termine el reconocimiento antes de cerrar el lote.</source>
         <translation>Wait for recognition to finish before closing the batch.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2447"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2448"/>
         <source>¿Cerrar el lote {0} sin transferir?
 Se podrá reabrir desde el gestor de lotes.</source>
         <translation>Close batch {0} without transferring?
 It can be reopened from the batch manager.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2462"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2463"/>
         <source>Lote {0} cerrado</source>
         <translation>Batch {0} closed</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2493"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2494"/>
         <source>excluida</source>
         <translation>excluded</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2493"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2494"/>
         <source>incluida</source>
         <translation>included</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2494"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2495"/>
         <source>Página {0}</source>
         <translation>Page {0}</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2571"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2572"/>
         <source>Separador marcado: {0}</source>
         <translation>Separator marked: {0}</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2571"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2572"/>
         <source>(sin valor)</source>
         <translation>(no value)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2573"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2574"/>
         <source>Separador desmarcado</source>
         <translation>Separator unmarked</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2652"/>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2741"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2653"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2742"/>
         <source>Confirmar eliminación</source>
         <translation>Confirm deletion</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2653"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2654"/>
         <source>¿Eliminar la página actual?</source>
         <translation>Delete the current page?</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2707"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2708"/>
         <source>No se puede reordenar mientras se procesan páginas</source>
         <translation>Cannot reorder while pages are being processed</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2742"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2743"/>
         <source>¿Eliminar {0} página(s) desde la actual?</source>
         <translation>Delete {0} page(s) from the current one?</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2803"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2804"/>
         <source>Introduce el código de barras:</source>
         <translation>Enter the barcode:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2805"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2806"/>
         <source>
 (Formato: {0})</source>
         <translation>
 (Format: {0})</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2806"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2807"/>
         <source>Barcode manual</source>
         <translation>Manual Barcode</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2820"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2821"/>
         <source>Formato inválido</source>
         <translation>Invalid format</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2821"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2822"/>
         <source>El valor &apos;{0}&apos; no cumple el patrón:
 {1}</source>
         <translation>The value &apos;{0}&apos; does not match the pattern:
 {1}</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2844"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2845"/>
         <source>Barcode manual añadido: {0}</source>
         <translation>Manual barcode added: {0}</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2858"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2859"/>
         <source>Selecciona un barcode para eliminar</source>
         <translation>Select a barcode to delete</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2879"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2880"/>
         <source>Barcode eliminado: {0} (Ctrl+Z para deshacer)</source>
         <translation>Barcode deleted: {0} (Ctrl+Z to undo)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2892"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2893"/>
         <source>Nada que deshacer</source>
         <translation>Nothing to undo</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2905"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2906"/>
         <source>Edición de barcodes deshecha</source>
         <translation>Barcode edit undone</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2937"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2938"/>
         <source>Re-procesado completado</source>
         <translation>Reprocessing completed</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2943"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2944"/>
         <source>Re-procesado cancelado</source>
         <translation>Reprocessing cancelled</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="2950"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="2951"/>
         <source>Re-procesando página...</source>
         <translation>Reprocessing page...</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="3234"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="3235"/>
         <source>Transferencia en curso</source>
         <translation>Transfer in progress</translation>
     </message>
     <message>
-        <location filename="../../app/ui/workbench/workbench_window.py" line="3236"/>
+        <location filename="../../app/ui/workbench/workbench_window.py" line="3237"/>
         <source>Hay una transferencia en curso. Espera a que termine para cerrar la ventana.</source>
         <translation>A transfer is in progress. Wait for it to finish before closing the window.</translation>
     </message>

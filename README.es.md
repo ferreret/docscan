@@ -278,7 +278,7 @@ El caso típico no necesita ningún script:
    ejemplo, la regex `^(02|10)` evaluada sobre *NN + valor* marca como separadora
    toda página con un Code128 o un Interleaved 2 of 5 (los números de simbología
    son los del manual). Al reprocesar, la detección manda sobre la marca manual.
-2. En **Transferencia**: modo `pdf`, `pdfa` o `tiff`, *Un fichero por documento* y
+2. En **Transferencia**: modo `pdf` o `tiff`, *Un fichero por documento* y
    un patrón con `{separator}`, `{document_index}` o `{document_id}`. La página
    separadora puede ir dentro del documento (portada) o descartarse.
 3. Con la colisión *Fusionar*, un documento cuyo nombre ya existe se añade al final

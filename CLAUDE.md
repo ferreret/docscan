@@ -70,6 +70,10 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest tests/test_foo.py::TestClas
 # ~/.local/share/applications/docscan.desktop; --uninstall removes it)
 .venv/bin/python tools/install_desktop_entry.py
 
+# PDF/A output checked with veraPDF (needs Java; also runs in CI)
+tools/install_verapdf.sh /tmp/verapdf
+QT_QPA_PLATFORM=offscreen DOCSCAN_VERAPDF=/tmp/verapdf/verapdf .venv/bin/python -m pytest tests/test_pdfa_verapdf.py
+
 # Lint
 .venv/bin/ruff check .
 .venv/bin/ruff format app/
@@ -114,7 +118,7 @@ Repo tooling that is platform-sensitive:
 - **Image pipeline**: `opencv-python` + `Pillow`
 - **OCR**: `rapidocr-onnxruntime` (primary), `easyocr` (alternative, needs PyTorch), `pytesseract` (fallback)
 - **AI**: `anthropic` SDK, `openai` SDK
-- **PDF**: `pymupdf` (fitz) -- input/output including PDF/A
+- **PDF**: `pymupdf` (fitz) -- input/output; `pikepdf` -- PDF/A-1b/2b (`app/services/pdfa_service.py`)
 - **HTTP**: `httpx` | **Config**: `pydantic-settings` | **Encryption**: `cryptography` (Fernet)
 - **Scanner Linux**: `python-sane` (SANE) | **Scanner Windows**: `pytwain` (TWAIN), `pywin32` (WIA)
 - **Automation**: `watchdog`, `APScheduler` | **Testing**: `pytest`, `pytest-qt`
@@ -174,6 +178,7 @@ SQLite with **mandatory WAL mode** for UI + DocScanWorker concurrency. Repositor
 - **Scripts compile once at app load** (cached by source hash, not by step.id), not per page execution
 - **A script failure is never treated as success** (FlexibarNET10 parity): it must surface in `script_errors`, the Log panel or as a failed transfer. Validation and advanced-transfer events run through `ScriptEngine.run_event_checked` in `app/services/transfer_flow.py`, shared by the Workbench and the unattended worker
 - **Functional parity with FlexibarNET10**: when DocScan and Flexibar solve the same problem, follow Flexibar's documented behaviour (manual), same config keys and tokens. Deviations only by explicit decision
+- **Never call a file PDF/A without a passing validation**: `pdf_conformance` (`None|PdfA1b|PdfA2b`, FlexibarNET10 values) goes through `save_as_pdfa`, which fails the transfer instead of delivering a regular PDF. Adding XMP or an OutputIntent by hand is not enough. The CI checks the output with veraPDF (`tests/test_pdfa_verapdf.py`, `tools/install_verapdf.sh`). The old mode `pdfa` is read as `pdf` + `PdfA2b`
 - **repeat_step has a max limit** (default 3, configurable): executor enforces it with PipelineAbortError
 - **BarcodeStep does not assign roles to barcodes**: it accumulates in `page.barcodes` without separator/content semantics. It may declare a separator condition (`separator_*` fields, FlexibarNET10 parity) that marks the **page** (`page.is_separator` / `page.separator_value`), never the barcode. Scripts can override `page.is_separator`. See `docs/diseno_separadores_documento_2026-10-26.md`
 - **No business logic in PySide6 widgets**: keep it in services/pipeline

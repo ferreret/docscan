@@ -8,8 +8,53 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+> **A revisar antes de actualizar**
+> - **Apps con el modo `pdfa`**: pasan solas al modo `pdf` con conformidad PDF/A-2b.
+>   Los ficheros exportados hasta la v0.1.12 **no son PDF/A**; si los necesitas en ese
+>   formato, hay que volver a exportarlos.
+> - **Con «Fusionar»**, la transferencia **falla** si el PDF existente no se puede
+>   validar como PDF/A (fuentes sin incrustar, formularios, adjuntos…). El fichero
+>   queda como estaba.
+> - **Scripts que leen `app.transfer_config`**: el modo `"pdfa"` aparece ahora como
+>   `"pdf"`, con `pdf_conformance` a `"PdfA2b"`.
+> - **Al volver a la v0.1.12 o a una anterior**, o al importar en ella una App guardada
+>   con esta versión, la conformidad se ignora y sale un PDF corriente.
+
+### ✨ Añadido
+
+- **Conformidad PDF/A** en *Configurador → Transferencia → Opciones PDF*: Ninguna
+  (por defecto), PDF/A-1b o PDF/A-2b, con los mismos niveles y valores que
+  FlexibarNET10 (`pdf_conformance`: `None`, `PdfA1b` o `PdfA2b`). Vale por lote, por
+  documento y al ampliar con «Fusionar». El fichero se valida después de guardarlo
+  con pikepdf (dependencia nueva, MPL-2.0). Si no cumple el nivel, la transferencia
+  falla con el motivo y el destino queda como estaba: nunca sale un PDF corriente en
+  su lugar. No está disponible para un PDF por página ni para los ficheros que crean
+  los scripts.
+- **Validación con veraPDF**, el validador de referencia de PDF/A, en el CI. Antes de
+  programarlo, se comprobaron con veraPDF 1.30.4 31 ficheros sintéticos en los
+  niveles 1b y 2b.
+
+### ♻️ Cambiado
+
+- **Las páginas en blanco y negro ocupan mucho menos en el PDF** y ya no pierden
+  calidad al guardarlas, también sin PDF/A. El blanco y negro puro va a 1 bit en CCITT
+  G4, sin pérdida, y el gris, en JPEG de un canal, como permite FlexibarNET10. Antes
+  todas iban en JPEG, y las que venían de un TIFF, en color. Con una página A4
+  sintética a 300 DPI, cargada de un TIFF, el PDF pasó de 942 a 39 KB en blanco y
+  negro; en gris solo bajó un 2 %. También afecta a `ImageLib.merge_to_pdf`.
+
 ### 🐛 Corregido
 
+- **El modo `pdfa` no generaba PDF/A**: salía el mismo PDF que con `pdf`, sin los
+  metadatos obligatorios de la norma.
+- **El modo `pdfa` con «Fusionar» borraba contenido del PDF existente**: los enlaces,
+  los adjuntos, el título y otros metadatos. Si el fichero ya estaba marcado como
+  PDF/A, también perdía la marca. La causa era `scrub()`, de PyMuPDF. Ahora los
+  enlaces y los datos básicos se conservan. Lo que PDF/A no admite y se puede quitar
+  (anotaciones ocultas, JavaScript…) se anota en el Log; con lo demás, como los
+  adjuntos, la transferencia falla y el fichero queda como estaba.
+- **`ImageLib.merge_to_pdf` ya admite imágenes de un solo canal**, como las que
+  devuelven `to_bw` y `to_grayscale`. Antes fallaba.
 - **El OCR principal (RapidOCR) ya funciona en el paquete de Linux.** Los pasos OCR
   con este motor fallaban en todas las páginas, aunque desde el código funcionaban:
   el paquete no llevaba ni el `config.yaml` y los modelos de RapidOCR ni los módulos
