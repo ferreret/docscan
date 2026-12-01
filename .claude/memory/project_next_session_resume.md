@@ -1,6 +1,6 @@
 ---
 name: next-session-resume
-description: "Punto de retoma de DocScan. 2026-11-04: v0.1.11 publicada; deuda de revisión mergeada (PR #12); lote 4 (PR #13) y relocalización USB (PR #14) mergeados. 2026-11-03: DR-M160 funcionando en Ubuntu; v0.1.10 publicada (escáner SANE + actualizador AppImage); siguiente: escáner en Windows, eCAP, deuda de revisión."
+description: "Punto de retoma de DocScan. 2026-12-01: PR #15 (AI Mode con claude-sonnet-5-5) y PR #16 (destino con ~) mergeados, sin publicar. 2026-11-04: v0.1.11 publicada; deuda de revisión mergeada (PR #12); lote 4 (PR #13) y relocalización USB (PR #14) mergeados. 2026-11-03: DR-M160 funcionando en Ubuntu; v0.1.10 publicada (escáner SANE + actualizador AppImage); siguiente: escáner en Windows, eCAP, deuda de revisión."
 metadata:
   node_type: memory
   type: project
@@ -27,6 +27,15 @@ metadata:
   es otra cosa.
 
 ## Siguiente (en orden)
+
+**Sesión del 2026-12-01 — PR #15 y #16 mergeados en `main`, sin publicar** (informe
+`docs/progreso_2026-12-01.md`; detalle en el punto 0). 1381 tests y ruff en verde en `main`.
+Siguiente: (1) publicar una versión: la v0.1.11 usa en el AI Mode un modelo retirado; (2) **Nicolás
+debe decidir** qué hacer con los destinos relativos (el manual de Flexibar solo admite rutas absolutas
+o UNC; rechazarlos rompería las Apps que los usen); (3) probar el AI Mode real con scripts y sin
+indicar destino, y una transferencia a mano desde el Workbench; (4) actualizador de Linux desde la
+v0.1.10; (5) Windows: instalador, DR-M160 por TWAIN y destino con `~`; (6) lote 5; (7) eCAP;
+(8) resto del lote 6.
 
 **Sesión del 2026-11-03 — escáner DR-M160 conectado y funcionando** (ver
 [[reference-dr-m160-sane]]). DocScan escanea las 5 hojas del Arnau y lee bien los
@@ -61,8 +70,17 @@ pendiente.
    Pipeline Assistant retirado e inglés/catalán completos con 652 textos (PR #9). 1226 tests.
    **Pendiente**: la ficha del portfolio (la termina Nicolás en ese repo, 2026-10-29); ~~modelo Anthropic por
    defecto del AI Mode~~ (cambiado el 2026-12-01 a `claude-sonnet-5-5`: el anterior estaba retirado desde
-   el 2026-06-15 y daba 404, también en la v0.1.11; **falta la llamada real**: en minis-nick-linux no hay
-   clave de API guardada en la App, solo se probó el SDK contra un servidor simulado). Las métricas de README/portfolio son de la v0.1.9
+   el 2026-06-15 y daba 404, también en la v0.1.11; **PR #15 mergeado el 2026-12-01, merge `db09b98`, sin
+   publicar aún en ninguna versión**. Llamada real hecha por Nicolás ese día: 200 OK en ≤14 s y App «Code128 a
+   PDF» creada; con la API real solo se probó esa petición sencilla). La prueba destapó un fallo anterior:
+   **`~` en el destino de la transferencia no se expandía** (escribía en una carpeta `~` del directorio de
+   trabajo y daba éxito): **arreglado en el PR #16, merge `6896118`, sin publicar aún** («Code128 a PDF» ya tiene una ruta
+   completa como destino). Sin probar: el nuevo
+   prompt del AI Mode con un modelo real, Windows y la ventana del Workbench. Los destinos relativos sin `~`
+   siguen dependiendo del directorio de trabajo (no se cambió).
+   La BD real de minis-nick-linux se migró ese día a `f3a8c1d72b95` (copia previa en la misma carpeta:
+   `docscan.db.bak-pre-f3a8c1d72b95-2026-12-01`). El repo tiene el auto-merge desactivado y `main` sin checks
+   obligatorios: los merges se hacen a mano con el CI en verde. Las métricas de README/portfolio son de la v0.1.9
    (`docs/portfolio/metricas.md`, medidas el 2026-10-29).
 1. Probar las Apps del Arnau con escáner real (DR-M160) y escaneos de verdad.
 2. Familia eCAP del Arnau (04, 08): secretos en scripts + ODBC contra BD simulada.
