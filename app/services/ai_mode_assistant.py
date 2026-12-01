@@ -422,6 +422,8 @@ How scanned images are stored internally (before transfer):
 Controls how pages are exported. Two mechanisms: standard transfer (config-based) or advanced transfer (script-based event).
 
 ### Standard transfer (config-based, NO scripting needed):
+- Options with a list of values accept ONLY those exact lowercase values. Any other value in an
+  option that the transfer uses makes it FAIL before anything is written.
 - standard_enabled (bool, default true): Enable standard transfer. If false, only on_transfer_advanced runs.
 - mode: "folder" (one file per page), "pdf" (multi-page PDF, see pdf_conformance for PDF/A), "tiff" (multi-page TIFF), "csv" (export metadata)
 - grouping (pdf, tiff): "batch" (one file per batch, default) or "document" (one file per logical document)
