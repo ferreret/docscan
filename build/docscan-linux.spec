@@ -10,6 +10,8 @@ Genera dist/docscan/ con el binario principal y dependencias.
 import sys
 from pathlib import Path
 
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+
 block_cipher = None
 
 ROOT = Path(SPECPATH).parent
@@ -22,6 +24,8 @@ a = Analysis(
         (str(ROOT / "resources"), "resources"),
         (str(ROOT / "alembic"), "alembic"),
         (str(ROOT / "alembic.ini"), "."),
+        # OCR: config.yaml y modelos .onnx de RapidOCR
+        *collect_data_files("rapidocr_onnxruntime"),
     ],
     hiddenimports=[
         # PySide6
@@ -54,8 +58,10 @@ a = Analysis(
         "app.services.notification_service",
         "app.services.app_export_service",
         "app.services.image_lib",
-        # OCR
-        "rapidocr_onnxruntime",
+        # OCR. RapidOCR importa sus etapas (detección, orientación y
+        # reconocimiento) por el nombre que lee de config.yaml: el análisis
+        # estático no las ve, ni tampoco pyclipper y shapely, que usan ellas.
+        *collect_submodules("rapidocr_onnxruntime"),
         "pytesseract",
         # Barcode
         "pyzbar",

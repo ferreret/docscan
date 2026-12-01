@@ -45,6 +45,7 @@ uv pip install -r requirements-dev.txt     # runtime + test/lint tooling
 .venv/bin/python main.py                                 # Launcher
 .venv/bin/python main.py "App Name"                      # Direct app launch
 .venv/bin/python main.py --direct-mode "App Name"        # Headless mode
+.venv/bin/python main.py --check-ocr report.txt         # OCR self-check (release.yml runs it inside each package)
 .venv/bin/python -m docscan_worker --app-name "App Name" --watch /in   # Unattended worker
 .venv/bin/python -m docscan_worker --app-name "App Name" --process-pending
 
