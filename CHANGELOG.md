@@ -8,6 +8,23 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### 🐛 Corregido
+
+- **El OCR principal (RapidOCR) ya funciona en el paquete de Linux.** Los pasos OCR
+  con este motor fallaban en todas las páginas, aunque desde el código funcionaban:
+  el paquete no llevaba ni el `config.yaml` y los modelos de RapidOCR ni los módulos
+  de sus etapas, que se cargan por nombre y PyInstaller no detecta. El `.spec` de
+  Windows tenía la misma carencia y lleva el mismo arreglo, pero **falta probarlo en
+  Windows**. El paquete de Linux, sin comprimir, crece unos 20 MB. Los caracteres que
+  reconoce RapidOCR no cambian: sigue sin leer, por ejemplo, la `ñ`.
+
+### 🧰 Herramientas
+
+- `--check-ocr INFORME` lee un texto de prueba con RapidOCR, escribe el resultado en
+  un fichero y termina con 0 o 1, sin abrir la base de datos. La release lo ejecuta
+  dentro de los paquetes de Linux y Windows antes de crear los instaladores y se
+  detiene si falla.
+
 ## [0.1.12] - 2026-12-01
 
 Versión de corrección sobre la 0.1.11: el AI Mode con Anthropic pasa a un modelo

@@ -4,6 +4,7 @@ Modos de ejecución:
     python main.py                          # Launcher (UI)
     python main.py "App Name"               # Abre workbench directamente
     python main.py --direct-mode "App Name" # Headless: escanea y transfiere
+    python main.py --check-ocr informe.txt  # Comprueba el OCR y termina
 """
 
 from __future__ import annotations
@@ -58,6 +59,13 @@ def _parse_args() -> argparse.Namespace:
         "--direct-mode",
         action="store_true",
         help="Modo directo: escanea y transfiere sin interfaz (LCH-09)",
+    )
+    parser.add_argument(
+        "--check-ocr",
+        type=Path,
+        metavar="INFORME",
+        help="Lee un texto de prueba con el OCR principal, escribe el resultado "
+        "en INFORME y termina (0 si lo ha leído bien, 1 si no)",
     )
     # Parsear solo args conocidos; el resto va a Qt
     args, _qt_args = parser.parse_known_args()
@@ -268,6 +276,13 @@ def main() -> int:
     log = logging.getLogger(__name__)
 
     args = _parse_args()
+
+    # Antes de abrir la base de datos: el proceso de release lo ejecuta dentro
+    # del paquete y no debe tocar los datos de nadie.
+    if args.check_ocr is not None:
+        from app.services.ocr_check import run_ocr_check
+
+        return run_ocr_check(args.check_ocr)
 
     log.info("Iniciando %s", settings.app_name)
 
