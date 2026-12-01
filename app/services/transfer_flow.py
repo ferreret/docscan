@@ -40,6 +40,7 @@ from app.services.transfer_service import (
     TransferConfig,
     TransferResult,
     document_problems,
+    resolve_destination,
 )
 
 log = logging.getLogger(__name__)
@@ -413,6 +414,12 @@ def execute_transfer(
         if not result.success:
             return result  # transfer() ya ha retirado lo escrito
     else:
+        # Aquí no pasa por TransferService, pero el script recibe el mismo
+        # destino y escribiría en él sin resolver.
+        try:
+            resolve_destination(config.destination or "")
+        except TransferAbortedError as e:
+            return TransferResult(success=False, errors=[str(e)])
         journal = OutputJournal()
         result = TransferResult(success=True)
 

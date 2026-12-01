@@ -396,7 +396,9 @@ Controls how pages are exported. Two mechanisms: standard transfer (config-based
 - mode: "folder" (one file per page), "pdf" / "pdfa" (multi-page PDF), "tiff" (multi-page TIFF), "csv" (export metadata)
 - grouping (pdf, pdfa, tiff): "batch" (one file per batch, default) or "document" (one file per logical document)
 - separator_page: "include" (the separator page is the document cover, default) or "exclude" (a separator sheet that is not exported)
-- destination: path string, e.g., "/media/user/export/"
+- destination: ABSOLUTE path string, e.g., "/media/user/export/" or "D:\\export". Never use "~",
+  environment variables or relative paths. If you do not know the absolute path, ask the user for it
+  instead of inventing one.
 - filename_pattern: template for file names. Variables:
   - {{batch_id}} — batch number
   - {{page_index}} — page number (use :04d for zero-padding)

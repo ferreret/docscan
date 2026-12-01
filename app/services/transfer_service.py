@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import json
 import logging
+import os
 import re
 import shutil
 from dataclasses import dataclass, field
@@ -149,6 +150,34 @@ NameResolver = Callable[[dict[str, Any], LogicalDocument | None], str | None]
 
 class TransferAbortedError(Exception):
     """La transferencia no puede empezar: no se ha escrito nada."""
+
+
+def resolve_destination(destination: str) -> str:
+    """Sustituye la ``~`` inicial del destino por la carpeta personal.
+
+    Es el único sitio que interpreta el destino configurado: lo usan todos los
+    modos de ``TransferService`` y el ``app.transfer_config`` de los scripts.
+    Para ``Path``, ``~/salida`` es una ruta relativa: sin esto se escribía en
+    una carpeta llamada ``~`` dentro del directorio de trabajo.
+
+    Las demás rutas, también las relativas, se devuelven tal cual. Se mira el
+    texto y no un ``Path`` porque ``Path("./~/x")`` pierde el ``./``.
+
+    Raises:
+        TransferAbortedError: Si no se puede saber cuál es la carpeta personal.
+    """
+    if not destination.startswith("~"):
+        return destination
+    # os.path.expanduser conserva la barra final y, si no puede resolver la
+    # carpeta personal, devuelve la ruta sin cambios. Con un HOME relativo el
+    # resultado tampoco es absoluto.
+    resolved = os.path.expanduser(destination)
+    if not Path(resolved).is_absolute():
+        raise TransferAbortedError(
+            f"No se puede resolver la carpeta de destino '{destination}': no se "
+            "encuentra la carpeta personal. Indica una ruta absoluta"
+        )
+    return resolved
 
 
 def _uses_token(pattern: str, token: str) -> bool:
@@ -311,10 +340,12 @@ class TransferService:
                 )
 
         try:
+            dest = Path(resolve_destination(config.destination))
             if config.mode == "folder":
                 return self._transfer_folder(
                     pages,
                     config,
+                    dest,
                     batch_fields,
                     batch_id,
                     on_page_callback,
@@ -325,6 +356,7 @@ class TransferService:
                 return self._transfer_multipage(
                     pages,
                     config,
+                    dest,
                     batch_fields,
                     batch_id,
                     on_page_callback,
@@ -335,7 +367,9 @@ class TransferService:
             return TransferResult(success=False, errors=[str(e)])
 
         if config.mode == "csv":
-            return self._transfer_csv(pages, config, batch_fields, batch_id, journal)
+            return self._transfer_csv(
+                pages, config, dest, batch_fields, batch_id, journal
+            )
         return TransferResult(
             success=False,
             errors=[f"Modo de transferencia no soportado: '{config.mode}'"],
@@ -422,6 +456,7 @@ class TransferService:
         self,
         pages: list[dict[str, Any]],
         config: TransferConfig,
+        dest: Path,
         batch_fields: dict[str, str],
         batch_id: int | None,
         on_page_callback: Any = None,
@@ -430,7 +465,6 @@ class TransferService:
     ) -> TransferResult:
         """Copia imágenes a una carpeta destino (un fichero por página)."""
         journal = journal or OutputJournal()
-        dest = Path(config.destination)
         if config.create_subdirs and batch_id is not None:
             dest = dest / f"batch_{batch_id}"
 
@@ -570,6 +604,7 @@ class TransferService:
         self,
         pages: list[dict[str, Any]],
         config: TransferConfig,
+        dest: Path,
         batch_fields: dict[str, str],
         batch_id: int | None,
         on_page_callback: Any = None,
@@ -583,7 +618,6 @@ class TransferService:
         (AppendToEnd de FlexibarNET10).
         """
         journal = journal or OutputJournal()
-        dest = Path(config.destination)
         ext = ".tif" if config.mode == "tiff" else ".pdf"
         documents, _ = self._document_of(pages)
 
@@ -736,13 +770,13 @@ class TransferService:
         self,
         pages: list[dict[str, Any]],
         config: TransferConfig,
+        dest: Path,
         batch_fields: dict[str, str],
         batch_id: int | None,
         journal: OutputJournal | None = None,
     ) -> TransferResult:
         """Genera un CSV con los campos indexados de cada página."""
         journal = journal or OutputJournal()
-        dest = Path(config.destination)
         journal.mkdir(dest)
 
         filename = (

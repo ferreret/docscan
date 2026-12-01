@@ -10,10 +10,17 @@ Copia los ficheros procesados a una carpeta de destino con patrón de nombres co
 |--------|----------|
 | Habilitar transferencia estándar | Desmarcada, solo se ejecuta el evento `on_transfer_advanced` (si está definido) |
 | Modo | Ver la tabla de abajo |
-| Destino | Carpeta donde se dejan los ficheros |
+| Destino | Carpeta donde se dejan los ficheros. Usa una ruta absoluta; `~` al principio es la carpeta personal (ver la nota) |
 | Crear subdirectorios por lote | En modo `folder`, una subcarpeta `batch_<id>` por lote |
 | Incluir metadatos JSON | En modo `folder`, un `.json` junto a cada fichero con los barcodes, el texto OCR y los campos de indexación |
 | Si ya existe | Política de colisión (ver más abajo) |
+
+!!! note "Destinos que empiezan por `~`"
+    `~/salida` es la carpeta `salida` dentro de la carpeta personal del usuario
+    que **ejecuta** DocScan. Si el worker desatendido corre con otro usuario, no
+    es la misma carpeta que en el Workbench: en ese caso, usa una ruta absoluta.
+    Si no se puede resolver (por ejemplo, `~usuario` con un usuario que no
+    existe), la transferencia falla con el motivo y no se escribe nada.
 
 ### Modos
 

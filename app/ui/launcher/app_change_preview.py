@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -118,6 +119,13 @@ class AppChangePreview(QFrame):
                 content_label.textInteractionFlags()
                 | content_label.textInteractionFlags().TextSelectableByMouse
             )
+            # Qt no parte las líneas en «\»: sin esto, una ruta de Windows larga
+            # ensancha la tarjeta y saca los botones del panel. Si no cabe, se
+            # lee entera en el tooltip.
+            policy = content_label.sizePolicy()
+            policy.setHorizontalPolicy(QSizePolicy.Policy.Ignored)
+            content_label.setSizePolicy(policy)
+            content_label.setToolTip(content)
             layout.addWidget(content_label)
 
         # Preview de codigo si hay eventos o scripts
@@ -190,6 +198,16 @@ class AppChangePreview(QFrame):
         if "batch_fields" in ti:
             lines.append("\nCampos de lote:")
             lines.append(_fields_summary(ti["batch_fields"]))
+
+        transfer = ti.get("transfer", {})
+        if transfer:
+            parts = []
+            if "mode" in transfer:
+                parts.append(f"modo={transfer['mode']}")
+            if "destination" in transfer:
+                parts.append(f"destino={transfer['destination']}")
+            if parts:
+                lines.append(f"\nTransferencia: {', '.join(parts)}")
 
         general = ti.get("general", {})
         if general:
