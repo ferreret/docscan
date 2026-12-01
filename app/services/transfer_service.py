@@ -90,6 +90,25 @@ def safe_join(dest: Path, relative: str) -> Path:
     return target
 
 
+# Formatos de ``output_format`` que ofrece el Configurador. «pdf» es un PDF de
+# una página por cada página, como «Un fichero por página» en FlexibarNET10.
+OUTPUT_FORMATS = ("tiff", "png", "jpg", "pdf")
+
+
+def normalize_output_format(value: Any) -> str:
+    """Devuelve el valor canónico de ``output_format`` (``"PDF"`` → ``"pdf"``).
+
+    Si falta, es ``""`` (el formato original). Uno desconocido se devuelve tal
+    cual: tratarlo como ``""`` exportaría los ficheros sin convertir y sin
+    avisar.
+    """
+    if not value:
+        return ""
+    text = str(value)
+    known = text.strip().lower().strip(".")
+    return known if known in OUTPUT_FORMATS else text
+
+
 @dataclass
 class TransferConfig:
     """Configuración de transferencia de una aplicación.
@@ -121,7 +140,7 @@ class TransferConfig:
     include_metadata: bool = False
 
     # Formato de salida (modo carpeta)
-    output_format: str = ""  # "" = original, "tiff", "png", "jpg", "pdf"
+    output_format: str = ""  # "" = original, o uno de OUTPUT_FORMATS
     output_dpi: int = 0  # 0 = original
     output_color_mode: str = ""  # "" = original, "color", "grayscale", "bw"
     output_jpeg_quality: int = 85
@@ -139,6 +158,7 @@ class TransferConfig:
         self.mode, self.pdf_conformance = upgrade_pdf_mode(
             self.mode, self.pdf_conformance
         )
+        self.output_format = normalize_output_format(self.output_format)
 
 
 def parse_transfer_config(json_str: str) -> TransferConfig:
@@ -221,26 +241,22 @@ def conformance_problem(config: TransferConfig) -> str | None:
     Returns:
         None si se puede transferir, o el motivo por el que no.
     """
-    output_format = (config.output_format or "").lower()
-    per_page_pdf = config.mode == "folder" and output_format == "pdf"
+    per_page_pdf = config.mode == "folder" and config.output_format == "pdf"
     if config.mode != "pdf" and not per_page_pdf:
         return None  # Como en FlexibarNET10, solo afecta a la salida en PDF
     if config.pdf_conformance == NO_CONFORMANCE:
         return None
+    if per_page_pdf:
+        return (
+            "PDF/A no está disponible con un PDF por página. En Configurador → "
+            "Transferencia, elige el modo «pdf» para generar PDF/A o, para "
+            "seguir con un PDF por página sin PDF/A, deja «Conformidad PDF/A» "
+            "en «Ninguna»"
+        )
     if config.pdf_conformance not in PDFA_LEVELS:
         return (
             f"Conformidad PDF/A desconocida: '{config.pdf_conformance}'. Elige "
             "Ninguna, PDF/A-1b o PDF/A-2b en Configurador → Transferencia"
-        )
-    if per_page_pdf:
-        # El Configurador no sirve para quitarla: no tiene ese formato y, al
-        # guardar, lo cambia por «(original)».
-        return (
-            "PDF/A no está disponible con un PDF por página. Para generar "
-            "PDF/A, elige el modo «pdf» en Configurador → Transferencia. Para "
-            "seguir con un PDF por página sin PDF/A, pide al AI Mode que ponga "
-            "pdf_conformance en «None» y conserve lo demás. No lo quites desde "
-            "el Configurador: al guardar, cambia el formato PDF por «(original)»"
         )
     return None
 

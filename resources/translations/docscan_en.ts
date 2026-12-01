@@ -2480,17 +2480,17 @@ GET = sends the data as query parameters</translation>
 <context>
     <name>TransferTab</name>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="83"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="95"/>
         <source>Configuración general</source>
         <translation>General configuration</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="88"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="100"/>
         <source>Habilitar transferencia estándar</source>
         <translation>Enable standard transfer</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="91"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="103"/>
         <source>Si está desmarcado, solo se ejecutará el evento
 on_transfer_advanced (si está definido).
 Útil cuando la transferencia se gestiona íntegramente por script.</source>
@@ -2499,7 +2499,7 @@ will be executed (if defined).
 Useful when the transfer is fully managed by script.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="104"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="116"/>
         <source>folder = un fichero por página en la carpeta destino
 pdf = PDF multipágina (por lote o por documento),
 con conformidad PDF/A opcional
@@ -2512,33 +2512,33 @@ tiff = multipage TIFF (per batch or per document)
 csv = exports indexes to a CSV file</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="111"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="123"/>
         <source>Modo:</source>
         <translation>Mode:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="120"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="132"/>
         <source>Carpeta donde se depositan los archivos transferidos</source>
         <translation>Folder where transferred files are placed</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="123"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="135"/>
         <source>Examinar…</source>
         <translation>Browse...</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="125"/>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="503"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="137"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="549"/>
         <source>Seleccionar carpeta de destino</source>
         <translation>Select destination folder</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="128"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="140"/>
         <source>Destino:</source>
         <translation>Destination:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="181"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="193"/>
         <source>Plantilla para nombrar los archivos.
 Variables disponibles:
   {batch_id} — ID del lote
@@ -2561,44 +2561,44 @@ Available variables:
 Example: {fecha_lote}/{first_barcode}_{page_index:04d}</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="130"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="142"/>
         <source>Crear subdirectorios por lote</source>
         <translation>Create subdirectories per batch</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="132"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="144"/>
         <source>Crea una subcarpeta por cada lote (ej: batch_123/)</source>
         <translation>Creates a subfolder for each batch (e.g.: batch_123/)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="136"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="148"/>
         <source>Incluir metadatos JSON</source>
         <translation>Include JSON metadata</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="139"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="151"/>
         <source>Genera un fichero .json junto a cada archivo
 con barcodes, texto OCR y campos de indexación.</source>
         <translation>Generates a .json file alongside each file
 with barcodes, OCR text, and indexing fields.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="147"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="159"/>
         <source>Sufijo numérico (archivo_1, archivo_2…)</source>
         <translation>Numeric suffix (file_1, file_2…)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="151"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="163"/>
         <source>Sobrescribir el existente</source>
         <translation>Overwrite the existing one</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="155"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="167"/>
         <source>Fusionar (multi-página TIFF/PDF)</source>
         <translation>Merge (multipage TIFF/PDF)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="160"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="172"/>
         <source>Qué hacer si el fichero destino ya existe:
 • Sufijo: crea archivo_1.tiff, archivo_2.tiff…
 • Sobrescribir: reemplaza el fichero existente
@@ -2611,134 +2611,136 @@ with barcodes, OCR text, and indexing fields.</translation>
   (for JPG/PNG uses suffix as a fallback)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="167"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="179"/>
         <source>Si ya existe:</source>
         <translation>If it already exists:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="172"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="184"/>
         <source>Nombre de los ficheros</source>
         <translation>File naming</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="194"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="206"/>
         <source>Patrón</source>
         <translation>Pattern</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="195"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="207"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="198"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="210"/>
         <source>Script: una función file_name(page, document, batch, app) calcula la subruta y el nombre. Si devuelve None se usa el patrón; si falla, la transferencia no se hace.</source>
         <translation>Script: a file_name(page, document, batch, app) function computes the subpath and the name. If it returns None the pattern is used; if it fails, the transfer is not performed.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="203"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="215"/>
         <source>Nombre por:</source>
         <translation>Name by:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="204"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="216"/>
         <source>Patrón:</source>
         <translation>Pattern:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="207"/>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="482"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="219"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="528"/>
         <source>Abrir en VS Code</source>
         <translation>Open in VS Code</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="209"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="221"/>
         <source>Editar el script en VS Code con autocompletado y sintaxis</source>
         <translation>Edit the script in VS Code with autocompletion and syntax highlighting</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="230"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="242"/>
         <source>Documentos</source>
         <translation>Documents</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="236"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="248"/>
         <source>Un fichero por lote</source>
         <translation>One file per batch</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="237"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="249"/>
         <source>Un fichero por documento</source>
         <translation>One file per document</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="240"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="252"/>
         <source>Un documento va de una página separadora a la siguiente. Sin separadores, el lote entero es un documento.</source>
         <translation>A document runs from one separator page to the next. Without separators, the whole batch is one document.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="244"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="256"/>
         <source>Agrupación:</source>
         <translation>Grouping:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="249"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="261"/>
         <source>Se incluye (es la portada del documento)</source>
         <translation>Included (it is the document cover)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="252"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="264"/>
         <source>Se descarta (hoja separadora)</source>
         <translation>Discarded (separator sheet)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="254"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="266"/>
         <source>Página separadora:</source>
         <translation>Separator page:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="258"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="270"/>
         <source>Variables de documento en el patrón: {separator}, {document_index} y {document_id}.</source>
         <translation>Document variables in the pattern: {separator}, {document_index} and {document_id}.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="269"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="281"/>
         <source>Imágenes de salida</source>
         <translation>Output images</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="276"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="288"/>
         <source>Convierte las imágenes al copiarlas a la carpeta destino.
 Selecciona (original) para copiar sin modificar.</source>
         <translation>Converts images when copying to the destination folder.
 Select (original) to copy without modification.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="288"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="302"/>
         <source>(original) = se mantiene el formato almacenado
-Seleccionar otro formato convierte al transferir</source>
+Seleccionar otro formato convierte al transferir
+pdf = un PDF de una página por cada página, sin PDF/A</source>
         <translation>(original) = keeps the stored format
-Selecting another format converts on transfer</translation>
+Selecting another format converts on transfer
+pdf = one single-page PDF per page, without PDF/A</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="293"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="308"/>
         <source>Formato:</source>
         <translation>Format:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="303"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="318"/>
         <source>0 = mantener resolución original
 Otro valor redimensiona la imagen proporcionalmente</source>
         <translation>0 = keep original resolution
 Other values resize the image proportionally</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="307"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="322"/>
         <source>DPI:</source>
         <translation>DPI:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="313"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="328"/>
         <source>(original) = sin conversión de color
 grayscale = escala de grises
 bw = blanco y negro (binario)</source>
@@ -2747,65 +2749,65 @@ grayscale = grayscale
 bw = black and white (binary)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="318"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="333"/>
         <source>Color:</source>
         <translation>Color:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="322"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="337"/>
         <source>Solo reduce: color → gris → B/N. No es posible recuperar color a partir de gris o B/N.</source>
         <translation>Only reduces: color → gray → B/W. It is not possible to recover color from gray or B/W.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="333"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="348"/>
         <source>Calidad JPEG de salida (1-100)</source>
         <translation>Output JPEG quality (1-100)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="334"/>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="374"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="349"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="390"/>
         <source>Calidad JPEG:</source>
         <translation>JPEG quality:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="339"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="354"/>
         <source>Compresión TIFF:</source>
         <translation>TIFF compression:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="345"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="360"/>
         <source>Compresión PNG:</source>
         <translation>PNG compression:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="351"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="367"/>
         <source>Opciones PDF</source>
         <translation>PDF options</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="361"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="377"/>
         <source>Resolución al generar páginas PDF desde imágenes</source>
         <translation>Resolution when generating PDF pages from images</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="363"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="379"/>
         <source>DPI del PDF:</source>
         <translation>PDF DPI:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="370"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="386"/>
         <source>Calidad JPEG al codificar imágenes dentro del PDF (1-100)
 Menor = fichero más pequeño, peor calidad</source>
         <translation>JPEG quality when encoding images inside the PDF (1-100)
 Lower = smaller file, worse quality</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="377"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="393"/>
         <source>Ninguna</source>
         <translation>None</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="384"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="400"/>
         <source>PDF/A (ISO 19005) es el PDF para archivo a largo plazo.
 PDF/A-1b: el más exigido en licitaciones. No admite
 transparencias.
@@ -2818,44 +2820,49 @@ PDF/A-2b: more flexible when appending to files with “Merge”.
 If the file does not meet the level, the transfer fails.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="391"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="410"/>
         <source>Conformidad PDF/A:</source>
         <translation>PDF/A conformance:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="396"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="414"/>
+        <source>PDF/A no está disponible con un PDF por página: la transferencia fallará. Elige «Ninguna» o cambia al modo «pdf».</source>
+        <translation>PDF/A is not available with one PDF per page: the transfer will fail. Choose &quot;None&quot; or switch to &quot;pdf&quot; mode.</translation>
+    </message>
+    <message>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="425"/>
         <source>Opciones CSV</source>
         <translation>CSV options</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="403"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="432"/>
         <source>Carácter delimitador del fichero CSV</source>
         <translation>CSV file delimiter character</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="404"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="433"/>
         <source>Separador:</source>
         <translation>Separator:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="408"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="437"/>
         <source>campo1, campo2 (vacío = auto)</source>
         <translation>field1, field2 (empty = auto)</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="412"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="441"/>
         <source>Campos a exportar en el CSV, separados por coma.
 Vacío = exporta todos los campos automáticamente.</source>
         <translation>Fields to export in the CSV, comma-separated.
 Empty = exports all fields automatically.</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="416"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="445"/>
         <source>Campos:</source>
         <translation>Fields:</translation>
     </message>
     <message>
-        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="474"/>
+        <location filename="../../app/ui/configurator/tabs/tab_transfer.py" line="520"/>
         <source>Editando en VS Code...</source>
         <translation>Editing in VS Code...</translation>
     </message>

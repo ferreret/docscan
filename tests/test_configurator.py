@@ -23,6 +23,7 @@ from app.pipeline.steps import (
     ScriptStep,
 )
 from app.pipeline.serializer import serialize
+from app.services.ai_mode_assistant import _APP_CONFIG_PROPERTIES
 from app.ui.configurator.app_configurator import AppConfigurator
 from app.ui.configurator.tabs.tab_general import GeneralTab
 from app.ui.configurator.tabs.tab_pipeline import PipelineTab, _step_display_text
@@ -484,24 +485,144 @@ class TestTransferTab:
         config = json.loads(sample_app.transfer_json)
         assert (config["mode"], config["pdf_conformance"]) == ("pdf", conformance)
 
-    def test_guardar_cambia_el_pdf_por_pagina_por_original(self, qtbot, sample_app):
-        """Por esto ``conformance_problem`` no propone usar el Configurador.
-
-        El Configurador no tiene el formato ``pdf`` (solo lo pone el AI Mode)
-        y lo pierde al guardar. Si se corrige, hay que revisar ese mensaje y
-        la sección «Conformidad PDF/A» del manual. La conformidad se conserva.
-        """
+    @pytest.mark.parametrize("conformance", ["None", "PdfA1b", "PdfA2b"])
+    def test_guardar_conserva_el_pdf_por_pagina(self, qtbot, sample_app, conformance):
+        """Antes lo cambiaba por «(original)» y salían los ficheros sin convertir."""
         sample_app.transfer_json = json.dumps(
-            {"mode": "folder", "output_format": "pdf", "pdf_conformance": "PdfA2b"}
+            {"mode": "folder", "output_format": "pdf", "pdf_conformance": conformance}
         )
         tab = TransferTab(sample_app)
         qtbot.addWidget(tab)
+        assert tab._out_format_combo.currentText() == "pdf"
+
+        tab.apply_to(sample_app)
+        config = json.loads(sample_app.transfer_json)
+        assert (config["mode"], config["output_format"], config["pdf_conformance"]) == (
+            "folder",
+            "pdf",
+            conformance,
+        )
+
+    @pytest.mark.parametrize(
+        ("stored", "shown", "saved"),
+        [
+            ("", "(original)", ""),
+            (None, "(original)", ""),
+            ("tiff", "tiff", "tiff"),
+            ("png", "png", "png"),
+            ("jpg", "jpg", "jpg"),
+            ("PDF", "pdf", "pdf"),
+            (".pdf", "pdf", "pdf"),
+            # No están en la lista, pero se transfieren: cambiarlos por
+            # «(original)» dejaba de convertir las páginas.
+            ("jpeg", "jpeg", "jpeg"),
+            ("bmp", "bmp", "bmp"),
+            # Desconocido: se conserva para que la transferencia falle.
+            ("xyz", "xyz", "xyz"),
+        ],
+    )
+    def test_formato_de_salida_ida_y_vuelta(
+        self, qtbot, sample_app, stored, shown, saved
+    ):
+        sample_app.transfer_json = json.dumps(
+            {"mode": "folder", "output_format": stored}
+        )
+        for _ in range(2):  # guardar otra vez tampoco lo cambia
+            tab = TransferTab(sample_app)
+            qtbot.addWidget(tab)
+            assert tab._out_format_combo.currentText() == shown
+            tab.apply_to(sample_app)
+            assert json.loads(sample_app.transfer_json)["output_format"] == saved
+
+    def test_ofrece_los_mismos_formatos_que_el_ai_mode(self, qtbot, sample_app):
+        """Causa del fallo: el AI Mode podía elegir un formato que faltaba aquí."""
+        transfer = _APP_CONFIG_PROPERTIES["transfer"]["properties"]
+        tab = TransferTab(sample_app)
+        qtbot.addWidget(tab)
+        combo = tab._out_format_combo
+        formats = [combo.itemData(i) for i in range(combo.count())]
+        assert formats == transfer["output_format"]["enum"]
+
+    def test_elegir_pdf_por_pagina(self, qtbot, sample_app):
+        sample_app.transfer_json = json.dumps({"mode": "folder"})
+        tab = TransferTab(sample_app)
+        qtbot.addWidget(tab)
+        combo = tab._out_format_combo
+        formats = [combo.itemText(i) for i in range(combo.count())]
+        assert formats == ["(original)", "tiff", "png", "jpg", "pdf"]
+
+        combo.setCurrentText("pdf")
+        # Al guardar un PDF por página no se aplican ni la calidad ni la
+        # compresión; sin PDF/A que quitar, tampoco hay opciones PDF.
+        assert tab._out_quality_spin.isHidden()
+        assert tab._out_tiff_comp.isHidden()
+        assert tab._out_png_comp.isHidden()
         assert tab._pdf_group.isHidden()
 
         tab.apply_to(sample_app)
         config = json.loads(sample_app.transfer_json)
-        assert config["output_format"] == ""
-        assert config["pdf_conformance"] == "PdfA2b"
+        assert (config["mode"], config["output_format"]) == ("folder", "pdf")
+
+        # El formato sigue ahí al pasar por otro modo y volver
+        tab._mode_combo.setCurrentText("tiff")
+        assert not tab._out_tiff_comp.isHidden()
+        tab._mode_combo.setCurrentText("folder")
+        tab.apply_to(sample_app)
+        assert json.loads(sample_app.transfer_json)["output_format"] == "pdf"
+
+    @pytest.mark.parametrize("conformance", ["PdfA1b", "PdfA2b", "PdfA9z"])
+    def test_pdf_por_pagina_avisa_de_la_conformidad_y_deja_quitarla(
+        self, qtbot, sample_app, conformance
+    ):
+        sample_app.transfer_json = json.dumps(
+            {"mode": "folder", "output_format": "pdf", "pdf_conformance": conformance}
+        )
+        tab = TransferTab(sample_app)
+        qtbot.addWidget(tab)
+        combo = tab._pdf_conformance_combo
+        assert combo.currentData() == conformance
+        # Solo la conformidad: los DPI y la calidad son del modo «pdf»
+        assert not tab._pdf_group.isHidden()
+        assert not combo.isHidden()
+        assert tab._pdf_dpi.isHidden()
+        assert tab._pdf_jpeg_quality_spin.isHidden()
+        assert not tab._per_page_pdfa_warning.isHidden()
+
+        # «Ninguna» quita el aviso, pero no el control: se puede deshacer
+        combo.setCurrentIndex(combo.findData("None"))
+        assert tab._per_page_pdfa_warning.isHidden()
+        assert not tab._pdf_group.isHidden()
+        combo.setCurrentIndex(combo.findData(conformance))
+        assert not tab._per_page_pdfa_warning.isHidden()
+
+        # Con otro formato la conformidad no afecta, y se conserva
+        tab._out_format_combo.setCurrentText("tiff")
+        assert tab._pdf_group.isHidden()
+        tab.apply_to(sample_app)
+        config = json.loads(sample_app.transfer_json)
+        assert (config["output_format"], config["pdf_conformance"]) == (
+            "tiff",
+            conformance,
+        )
+
+        # En el modo «pdf» salen todas las opciones, sin aviso
+        tab._out_format_combo.setCurrentText("pdf")
+        tab._mode_combo.setCurrentText("pdf")
+        assert not tab._pdf_dpi.isHidden()
+        assert not tab._pdf_jpeg_quality_spin.isHidden()
+        assert tab._per_page_pdfa_warning.isHidden()
+
+    def test_avisa_al_pasar_de_pdf_a_un_pdf_por_pagina(self, qtbot, sample_app):
+        sample_app.transfer_json = json.dumps(
+            {"mode": "pdf", "pdf_conformance": "PdfA2b"}
+        )
+        tab = TransferTab(sample_app)
+        qtbot.addWidget(tab)
+        tab._mode_combo.setCurrentText("folder")
+        assert tab._per_page_pdfa_warning.isHidden()
+        tab._out_format_combo.setCurrentText("pdf")
+        assert not tab._per_page_pdfa_warning.isHidden()
+        assert not tab._pdf_group.isHidden()
 
     def test_ya_no_se_ofrece_el_modo_pdfa(self, qtbot, sample_app):
         tab = TransferTab(sample_app)
@@ -955,6 +1076,32 @@ class TestAppConfigurator:
         with session_factory() as session:
             saved = session.get(Application, sample_app.id)
             assert saved.group == "Ayuntamiento"
+
+    @pytest.mark.parametrize("conformance", ["None", "PdfA2b"])
+    def test_abrir_y_guardar_conserva_el_pdf_por_pagina(
+        self, qtbot, sample_app, session_factory, conformance
+    ):
+        """El recorrido del fallo: abrir la App, guardarla y leerla de la BD."""
+        transfer = {
+            "mode": "folder",
+            "output_format": "pdf",
+            "pdf_conformance": conformance,
+        }
+        with session_factory() as session:
+            app = session.get(Application, sample_app.id)
+            app.transfer_json = json.dumps(transfer)
+            session.commit()
+            session.refresh(app)
+            session.expunge(app)
+
+        dialog = AppConfigurator(app, session_factory)
+        qtbot.addWidget(dialog)
+        dialog._on_save()
+        assert dialog.result() == AppConfigurator.DialogCode.Accepted
+
+        with session_factory() as session:
+            saved = json.loads(session.get(Application, app.id).transfer_json)
+        assert {key: saved[key] for key in transfer} == transfer
 
     def test_no_guarda_si_un_evento_no_compila(
         self, qtbot, sample_app, session_factory

@@ -30,6 +30,7 @@ from app.services.pdfa_service import (
     conformance_label,
     upgrade_pdf_mode,
 )
+from app.services.transfer_service import OUTPUT_FORMATS, normalize_output_format
 from app.ui.widgets.code_editor import CodeEditor
 
 _SENTINEL_ORIGINAL = "(original)"
@@ -43,6 +44,17 @@ FILE_NAME_TEMPLATE = """def file_name(page, document, batch, app):
     # o None para usar el patrón.
     return None
 """
+
+
+def _select_data(combo: QComboBox, value: str) -> None:
+    """Selecciona ``value`` y, si no está en la lista, lo añade.
+
+    Así un valor desconocido no cambia al guardar y la transferencia puede
+    rechazarlo, en lugar de usar el primero de la lista sin avisar.
+    """
+    if combo.findData(value) < 0:
+        combo.addItem(value, value)
+    combo.setCurrentIndex(combo.findData(value))
 
 
 class _EditorWorker(QThread):
@@ -282,11 +294,14 @@ class TransferTab(QWidget):
         out_form.addRow(out_hint)
 
         self._out_format_combo = QComboBox()
-        self._out_format_combo.addItems([_SENTINEL_ORIGINAL, "tiff", "png", "jpg"])
+        self._out_format_combo.addItem(_SENTINEL_ORIGINAL, "")
+        for output_format in OUTPUT_FORMATS:
+            self._out_format_combo.addItem(output_format, output_format)
         self._out_format_combo.setToolTip(
             self.tr(
                 "(original) = se mantiene el formato almacenado\n"
-                "Seleccionar otro formato convierte al transferir"
+                "Seleccionar otro formato convierte al transferir\n"
+                "pdf = un PDF de una página por cada página, sin PDF/A"
             )
         )
         self._out_format_combo.currentTextChanged.connect(self._on_out_format_changed)
@@ -347,9 +362,10 @@ class TransferTab(QWidget):
 
         main_layout.addWidget(self._output_group)
 
-        # ── Grupo: Opciones PDF (solo modo pdf) ──
+        # ── Grupo: Opciones PDF (modo pdf; con un PDF por página, solo la
+        # conformidad que haya que quitar) ──
         self._pdf_group = QGroupBox(self.tr("Opciones PDF"))
-        pdf_form = QFormLayout(self._pdf_group)
+        pdf_form = self._pdf_form = QFormLayout(self._pdf_group)
         pdf_form.setVerticalSpacing(8)
         pdf_form.setContentsMargins(12, 12, 12, 12)
 
@@ -388,7 +404,20 @@ class TransferTab(QWidget):
                 "Si el fichero no cumple el nivel, la transferencia falla."
             )
         )
+        self._pdf_conformance_combo.currentIndexChanged.connect(
+            self._update_per_page_pdfa_warning
+        )
         pdf_form.addRow(self.tr("Conformidad PDF/A:"), self._pdf_conformance_combo)
+
+        self._per_page_pdfa_warning = QLabel(
+            self.tr(
+                "PDF/A no está disponible con un PDF por página: la "
+                "transferencia fallará. Elige «Ninguna» o cambia al modo «pdf»."
+            )
+        )
+        self._per_page_pdfa_warning.setObjectName("error_label")
+        self._per_page_pdfa_warning.setWordWrap(True)
+        pdf_form.addRow(self._per_page_pdfa_warning)
 
         main_layout.addWidget(self._pdf_group)
 
@@ -452,7 +481,12 @@ class TransferTab(QWidget):
         self._output_group.setVisible(is_folder or is_tiff)
         self._out_format_combo.setVisible(is_folder)
         self._out_format_label.setVisible(is_folder)
-        self._pdf_group.setVisible(is_pdf)
+        # Con un PDF por página solo se muestra la conformidad, y solo si hay
+        # alguna: no está disponible ahí, pero hay que poder quitarla.
+        self._pdf_group.setVisible(is_pdf or self._is_per_page_pdfa())
+        self._pdf_form.setRowVisible(self._pdf_dpi, is_pdf)
+        self._pdf_form.setRowVisible(self._pdf_jpeg_quality_spin, is_pdf)
+        self._update_per_page_pdfa_warning()
         self._csv_group.setVisible(is_csv)
         self._documents_group.setVisible(not is_csv)
         self._grouping_combo.setVisible(is_pdf or is_tiff)
@@ -460,6 +494,18 @@ class TransferTab(QWidget):
         self._on_out_format_changed(
             "tiff" if is_tiff else self._out_format_combo.currentText()
         )
+
+    def _is_per_page_pdfa(self) -> bool:
+        """¿Un PDF por página con conformidad? La transferencia lo rechaza."""
+        return (
+            self._mode_combo.currentText() == "folder"
+            and self._out_format_combo.currentData() == "pdf"
+            and self._pdf_conformance_combo.currentData() != NO_CONFORMANCE
+        )
+
+    def _update_per_page_pdfa_warning(self) -> None:
+        """Muestra el aviso. El grupo no se oculta al elegir «Ninguna»."""
+        self._per_page_pdfa_warning.setVisible(self._is_per_page_pdfa())
 
     def _on_name_mode_changed(self) -> None:
         is_script = self._name_mode_combo.currentData() == "script"
@@ -517,13 +563,7 @@ class TransferTab(QWidget):
         )
         self._enabled_check.setChecked(config.get("standard_enabled", True))
         self._mode_combo.setCurrentText(mode)
-        if self._pdf_conformance_combo.findData(conformance) < 0:
-            # Valor desconocido: se conserva para que la transferencia lo
-            # rechace; con «Ninguna» saldría un PDF corriente sin avisar.
-            self._pdf_conformance_combo.addItem(conformance, conformance)
-        self._pdf_conformance_combo.setCurrentIndex(
-            self._pdf_conformance_combo.findData(conformance)
-        )
+        _select_data(self._pdf_conformance_combo, conformance)
         self._dest_edit.setText(config.get("destination", ""))
         self._pattern_edit.setText(
             config.get("filename_pattern", "{batch_id}_{page_index:04d}")
@@ -558,13 +598,10 @@ class TransferTab(QWidget):
             self._collision_combo.setCurrentIndex(idx)
 
         # Formato de salida
-        out_fmt = config.get("output_format", "")
-        if out_fmt:
-            idx = self._out_format_combo.findText(out_fmt)
-            if idx >= 0:
-                self._out_format_combo.setCurrentIndex(idx)
-        else:
-            self._out_format_combo.setCurrentIndex(0)  # (original)
+        _select_data(
+            self._out_format_combo,
+            normalize_output_format(config.get("output_format")),
+        )
 
         self._out_dpi_spin.setValue(config.get("output_dpi", 0))
 
@@ -589,9 +626,7 @@ class TransferTab(QWidget):
             else []
         )
 
-        # Formato de salida
-        out_fmt = self._out_format_combo.currentText()
-        output_format = "" if out_fmt == _SENTINEL_ORIGINAL else out_fmt
+        # Color de salida
         out_color = self._out_color_combo.currentText()
         output_color_mode = "" if out_color == _SENTINEL_ORIGINAL else out_color
 
@@ -610,7 +645,7 @@ class TransferTab(QWidget):
             "csv_fields": csv_fields,
             "include_metadata": self._metadata.isChecked(),
             "collision_policy": self._collision_combo.currentData(),
-            "output_format": output_format,
+            "output_format": self._out_format_combo.currentData(),
             "output_dpi": self._out_dpi_spin.value(),
             "output_color_mode": output_color_mode,
             "output_jpeg_quality": self._out_quality_spin.value(),

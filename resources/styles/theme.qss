@@ -805,6 +805,14 @@ QLabel#hint_label {
     padding: 2px 0 4px 0;
 }
 
+/* === Error labels (a configuration that makes the transfer fail) === */
+QLabel#error_label {
+    color: $danger;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 2px 0 4px 0;
+}
+
 /* === Alternate row color override === */
 QTableWidget {
     alternate-background-color: transparent;

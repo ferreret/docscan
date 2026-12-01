@@ -56,9 +56,23 @@ transferirla:
 | TIFF | .tif | Compresión LZW, Deflate (zip), Group4 o ninguna |
 | JPEG | .jpg | Calidad configurable (1-100) |
 | PNG | .png | Sin pérdida, compresión 0-9 |
+| PDF | .pdf | Un PDF de una página por cada página, sin PDF/A |
 
-También se pueden cambiar los DPI y el color (original, gris o B/N). Para PDF y
-PDF/A se usa el modo `pdf`.
+También se pueden cambiar los DPI y el color (original, gris o B/N). Para un PDF
+multipágina o para PDF/A, usa el modo `pdf`.
+
+Si una App trae otro formato, como `jpeg` o `bmp`, el Configurador lo muestra y lo
+conserva al guardar. Si DocScan no sabe generarlo, la transferencia falla.
+
+!!! warning "Límites del PDF por página"
+    - **Tamaño**: con los DPI en «(original)», el tamaño de la página se calcula a
+      72 DPI. Un A4 escaneado a 300 DPI sale unas cuatro veces más ancho y más
+      alto, aunque la imagen es la misma. Para conservar el tamaño del papel, usa
+      el modo `pdf`.
+    - **Compresión**: todas las páginas van en JPEG con una calidad fija, también
+      las de blanco y negro. No se aplica la compresión del modo `pdf`.
+    - **«Fusionar»**: si ya hay un PDF con ese nombre, la transferencia falla y el
+      destino queda como estaba. Para ampliar un PDF, usa el modo `pdf`.
 
 !!! info "Group4 es solo blanco y negro"
     Como en FlexibarNET 10, un TIFF cuyas páginas son todas blanco y negro se
@@ -73,7 +87,7 @@ grupo «Imágenes de salida».
 - **Opciones PDF** (modo `pdf`): *DPI del PDF* (200 por defecto, de 72 a 600),
   *Calidad JPEG* de las imágenes dentro del PDF (85) y
   [*Conformidad PDF/A*](#conformidad-pdfa).
-- **Compresión de las páginas en el PDF**, también sin PDF/A: las páginas en
+- **Compresión de las páginas** en el modo `pdf`, también sin PDF/A: las páginas en
   blanco y negro puro van a 1 bit en CCITT G4, sin pérdida; las grises, en JPEG
   de un canal, y las de color, en JPEG. La calidad JPEG no afecta al blanco y
   negro.
@@ -114,12 +128,16 @@ que ya tenía:
   no estándar. Si se quita algo, se avisa en el panel Log.
 
 Los ficheros que crean los scripts con `ImageLib` **no** heredan este nivel: son
-PDF corrientes. Tampoco está disponible para un PDF por página (modo `folder` con
-formato `pdf`, que solo se puede configurar con el AI Mode): esa combinación hace
-fallar la transferencia. Para generar PDF/A, usa el modo `pdf`. Para seguir con un
-PDF por página sin PDF/A, pide al AI Mode que ponga `pdf_conformance` en `None` y
-conserve lo demás. No lo quites desde el Configurador: al guardar, cambia el formato
-PDF por «(original)».
+PDF corrientes.
+
+PDF/A tampoco está disponible con un **PDF por página** (modo `folder` con formato
+`pdf`). Si la App tiene un nivel PDF/A, la transferencia falla sin escribir nada. En esa
+combinación, la pestaña Transferencia muestra *Conformidad PDF/A* y un aviso. Hay
+dos formas de seguir:
+
+- **Para generar PDF/A**, elige el modo `pdf`.
+- **Para seguir con un PDF por página sin PDF/A**, elige **Ninguna** en *Conformidad
+  PDF/A* y guarda. El formato `pdf` se conserva.
 
 !!! warning "Apps con el antiguo modo `pdfa`"
     Hasta la v0.1.12, `pdfa` generaba un PDF corriente y, con «Fusionar», borraba
