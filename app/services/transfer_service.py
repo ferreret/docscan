@@ -718,7 +718,7 @@ class TransferService:
         config: TransferConfig,
     ) -> np.ndarray:
         """Aplica conversion de color y DPI segun config de salida."""
-        from app.services.image_lib import ImageLib
+        from app.services.image_lib import ImageLib, source_dpi
 
         if config.output_color_mode == "grayscale":
             img = ImageLib.to_grayscale(img)
@@ -728,10 +728,9 @@ class TransferService:
             img = ImageLib.to_color(img)
 
         if config.output_dpi > 0:
-            src_dpi = ImageLib.get_dpi(src)
-            src_dpi_val = int(src_dpi[0]) if src_dpi[0] > 0 else 300
-            if src_dpi_val != config.output_dpi:
-                img = ImageLib.resize_to_dpi(img, src_dpi_val, config.output_dpi)
+            # Redondeado: un PNG a 300 DPI se lee como 299,9994.
+            src_dpi = round(source_dpi(src)[0])
+            img = ImageLib.resize_to_dpi(img, src_dpi, config.output_dpi)
 
         return img
 
@@ -743,6 +742,10 @@ class TransferService:
     ) -> None:
         """Carga, convierte y guarda imagen segun config de salida."""
         from app.services.image_lib import ImageLib
+
+        if config.output_format == "pdf":
+            self._save_pdf_page(src, dst, config)
+            return
 
         imgs = ImageLib.load(src)
         if not imgs:
@@ -756,6 +759,40 @@ class TransferService:
             compression=config.output_tiff_compression,
             png_level=config.output_png_compression,
             dpi=config.output_dpi if config.output_dpi > 0 else None,
+        )
+
+    def _save_pdf_page(
+        self,
+        src: Path,
+        dst: Path,
+        config: TransferConfig,
+        append: bool = False,
+    ) -> None:
+        """Guarda una página en su PDF, o la añade al final si ``append``.
+
+        La compresión es la del modo «pdf». El tamaño es el del papel según
+        los DPI de origen: ``output_dpi`` cambia la resolución de la imagen,
+        pero no el tamaño de la página.
+        """
+        from app.services.image_lib import ImageLib, source_dpi, write_pdf
+
+        imgs = ImageLib.load(src)
+        if not imgs:
+            raise ValueError(f"No se pudo cargar: {src}")
+        img = imgs[0]
+        dpi_x, dpi_y = source_dpi(src)
+        if config.output_format:
+            img = self._apply_output_transforms(img, src, config)
+            if config.output_dpi > 0:
+                # Los dos ejes se escalan igual: mantienen su proporción.
+                dpi_x, dpi_y = config.output_dpi, config.output_dpi * dpi_y / dpi_x
+
+        write_pdf(
+            [img],
+            dst,
+            dpi=(dpi_x, dpi_y),
+            quality=config.output_jpeg_quality,
+            append=append,
         )
 
     # ------------------------------------------------------------------
@@ -1081,24 +1118,7 @@ class TransferService:
             journal.prepare(dst)
 
         if ext == ".pdf":
-            if needs_conversion:
-                new_imgs = ImageLib.load(src)
-                if not new_imgs:
-                    raise ValueError(f"No se pudo cargar: {src}")
-                img = self._apply_output_transforms(new_imgs[0], src, config)
-                ImageLib.merge_to_pdf(
-                    [img],
-                    dst,
-                    dpi=config.output_dpi or 200,
-                    append=True,
-                )
-            else:
-                ImageLib.merge_to_pdf(
-                    [src],
-                    dst,
-                    dpi=config.output_dpi or 200,
-                    append=True,
-                )
+            self._save_pdf_page(src, dst, config, append=True)
             return None
 
         if ext in (".tif", ".tiff"):

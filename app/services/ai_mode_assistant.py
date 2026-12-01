@@ -482,7 +482,7 @@ Set `standard_enabled: false` in transfer config when using only advanced transf
 
 #### Available utilities in transfer scripts:
 - `ImageLib` — import with `from app.services.image_lib import ImageLib`
-  - `ImageLib.merge_to_pdf(images, output_path, dpi=200, quality=85, append=False)` — Create or APPEND to a PDF. When `append=True` and the file exists, new pages are added to the existing PDF.
+  - `ImageLib.merge_to_pdf(images, output_path, dpi=200, quality=85, append=False)` — Create or APPEND to a PDF. When `append=True` and the file exists, new pages are added to the existing PDF and its previous content is kept. If it is damaged or needs a password to open, it raises ValueError; on any error the file stays as it was. `dpi` sets the page size, so pass the scan resolution to get the real paper size.
   - `ImageLib.merge_to_tiff(images, output_path, compression="lzw", dpi=None)` — Create multi-page TIFF. To append to existing TIFF: load existing pages with `ImageLib.load(path)` first, then merge all together.
   - `ImageLib.load(path)` — Load image(s), returns `list[np.ndarray]`. Works with multi-page TIFF/PDF.
 

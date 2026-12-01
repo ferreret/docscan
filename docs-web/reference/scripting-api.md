@@ -23,6 +23,13 @@ resp.raise_for_status()
 Una petición que falla lanza la excepción de `httpx`, y se trata como cualquier
 otro error del script. El cliente se cierra al cerrar la aplicación.
 
+`ImageLib.merge_to_pdf(imágenes, ruta, dpi=200, quality=85, append=False)` crea un
+PDF. Con `append=True`, si el PDF ya existe, añade las páginas al final y conserva
+lo que tenía. Si está dañado o pide contraseña para abrirlo, lanza `ValueError`. Si
+algo falla, el PDF queda como estaba. `dpi` da el tamaño de las páginas: pasa los
+DPI de escaneo para que sea el del papel. `ImageLib.save` escribe los PDF de la
+misma forma y, si no se indica `dpi`, supone 300.
+
 !!! info "Tiempo máximo"
     Un paso Script se corta a los **30 s**: el error queda en
     `page.flags.script_errors` y la página pasa a revisión. El límite se cambia

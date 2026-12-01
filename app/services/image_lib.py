@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import io
 import logging
+import shutil
+from collections.abc import Iterable
 from pathlib import Path
 
 import cv2
@@ -34,6 +36,29 @@ _NON_BILEVEL_FALLBACK = "lzw"
 
 
 _BILEVEL_VALUES = {0, 255, (0, 0, 0), (255, 255, 255)}
+
+# DPI que se suponen si los de la imagen faltan o no son fiables. Es el valor
+# estándar de escáner, el mismo que usa ``resize_to_dpi``.
+FALLBACK_DPI = 300
+_MIN_PLAUSIBLE_DPI = 50
+# Lo que devuelve ``get_dpi`` si falta el dato
+_MISSING_DPI = 72
+
+
+def source_dpi(path: str | Path) -> tuple[float, float]:
+    """DPI (x, y) con los que calcular el tamaño del papel de una imagen.
+
+    Son los del fichero si son fiables y, si no, ``FALLBACK_DPI``. No lo son:
+
+    - Menos de 50: ``cv2.imwrite`` deja los TIFF con resolución 1.
+    - 72: es lo que devuelve ``get_dpi`` si faltan. También puede estar escrito
+      en el fichero: al guardar la imagen que sustituye un script
+      (``replace_image``), DocScan copia en ella el valor de ``get_dpi``.
+    """
+    dpi = ImageLib.get_dpi(path)
+    if all(v >= _MIN_PLAUSIBLE_DPI and round(v) != _MISSING_DPI for v in dpi):
+        return dpi
+    return (FALLBACK_DPI, FALLBACK_DPI)
 
 
 def _is_bilevel(pil_img: Image.Image) -> bool:
@@ -74,21 +99,29 @@ def _plan_tiff(
 
 
 def add_pdf_page(
-    doc: pymupdf.Document, image: np.ndarray, *, dpi: int, quality: int
+    doc: pymupdf.Document,
+    image: np.ndarray,
+    *,
+    dpi: float | tuple[float, float],
+    quality: int,
 ) -> None:
     """Añade al final de ``doc`` una página con la imagen.
 
     Paridad con FlexibarNET10: el blanco y negro puro va a 1 bit en CCITT G4,
-    sin pérdida; el gris, en JPEG de un canal, y el color, en JPEG.
+    sin pérdida; el gris, en JPEG de un canal, y el color, en JPEG. Lo
+    transparente queda en blanco, como el papel.
 
     Args:
         doc: PDF abierto.
         image: Imagen numpy (BGR, BGRA o gris).
-        dpi: Resolución para calcular el tamaño de la página.
+        dpi: Resolución para calcular el tamaño de la página, o la de cada
+            eje (x, y).
         quality: Calidad JPEG (1-100).
     """
+    image = _flatten_alpha(image)
     h, w = image.shape[:2]
-    page = doc.new_page(width=w * 72.0 / dpi, height=h * 72.0 / dpi)
+    dpi_x, dpi_y = dpi if isinstance(dpi, tuple) else (dpi, dpi)
+    page = doc.new_page(width=w * 72.0 / dpi_x, height=h * 72.0 / dpi_y)
     gray = _single_channel(image)
     if gray is not None:
         pil_img = Image.fromarray(gray)
@@ -100,6 +133,21 @@ def add_pdf_page(
     if not ok:
         raise ValueError("No se pudo codificar la página en JPEG")
     page.insert_image(page.rect, stream=encoded.tobytes())
+
+
+def _flatten_alpha(image: np.ndarray) -> np.ndarray:
+    """Pone sobre blanco una imagen BGRA de 8 bits con transparencia.
+
+    JPEG y CCITT G4 no la admiten y, sin esto, se vería el color que hay
+    debajo de lo transparente, que suele ser negro.
+    """
+    if image.ndim != 3 or image.shape[2] != 4 or image.dtype != np.uint8:
+        return image
+    alpha = image[:, :, 3:].astype(np.uint16)
+    if alpha.min() == 255:
+        return image
+    blended = image[:, :, :3] * alpha + 255 * (255 - alpha)
+    return ((blended + 127) // 255).astype(np.uint8)
 
 
 def _single_channel(image: np.ndarray) -> np.ndarray | None:
@@ -157,6 +205,84 @@ def _add_group4_image(doc: pymupdf.Document, pil_img: Image.Image) -> int:
     return xref
 
 
+def write_pdf(
+    images: Iterable[np.ndarray],
+    path: Path,
+    *,
+    dpi: float | tuple[float, float],
+    quality: int,
+    append: bool = False,
+) -> int:
+    """Crea un PDF con las imágenes, o amplía uno existente, de forma atómica.
+
+    Se trabaja en un temporal junto al destino, que lo sustituye al final: si
+    algo falla, ``path`` queda como estaba.
+
+    Al ampliar se hace un guardado incremental sobre una copia. El contenido
+    anterior se conserva byte a byte (enlaces, metadatos, adjuntos, firmas) y
+    también su protección, que un guardado completo quitaría.
+
+    Args:
+        images: Imágenes numpy, una por página.
+        path: PDF de salida.
+        dpi: Ver ``add_pdf_page``.
+        quality: Calidad JPEG (1-100).
+        append: Añadir las páginas al final de ``path``, que tiene que existir.
+
+    Returns:
+        Páginas que tiene el PDF.
+
+    Raises:
+        ValueError: Si el PDF existente no es válido, está dañado o pide
+            contraseña.
+    """
+    tmp = path.with_name(f".{path.name}.tmp")
+    try:
+        if append:
+            shutil.copy(path, tmp)  # también los permisos
+        with _open_copy(tmp, path.name) if append else pymupdf.open() as doc:
+            if append and doc.needs_pass:
+                raise ValueError(
+                    f"No se puede ampliar '{path.name}': pide contraseña para abrirlo"
+                )
+            for image in images:
+                add_pdf_page(doc, image, dpi=dpi, quality=quality)
+            if append:
+                _save_appended(doc, path.name)
+            else:
+                doc.save(tmp)
+            total = doc.page_count
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return total
+
+
+def _open_copy(tmp: Path, name: str) -> pymupdf.Document:
+    """Abre la copia del PDF ``name``, al que nombra si no se puede leer."""
+    try:
+        return pymupdf.open(tmp, filetype="pdf")
+    except pymupdf.FileDataError as e:  # también si está vacío
+        raise ValueError(
+            f"No se puede ampliar '{name}': está dañado o no es un PDF"
+        ) from e
+
+
+def _save_appended(doc: pymupdf.Document, name: str) -> None:
+    """Guardado incremental que rechaza los PDF dañados.
+
+    MuPDF los repara sin avisar, al abrirlos o al guardarlos, y puede perder
+    páginas: guardar el resultado sustituiría el original por uno incompleto.
+    """
+    if not doc.is_repaired:
+        doc.saveIncr()
+    if doc.is_repaired:
+        raise ValueError(
+            f"No se puede ampliar '{name}': el PDF está dañado y se podría "
+            "perder parte de su contenido"
+        )
+
+
 class ImageLib:
     """Librería de tratamiento de imágenes con métodos estáticos.
 
@@ -205,24 +331,31 @@ class ImageLib:
     ) -> Path:
         """Guarda imagen. Formato inferido por extensión.
 
-        Usa Pillow internamente para soporte de DPI y compresión.
+        Usa Pillow internamente para soporte de DPI y compresión. El PDF se
+        escribe como en ``merge_to_pdf``: Pillow lo guarda siempre en JPEG y,
+        sin DPI, calcula la página a 72.
 
         Args:
             image: Imagen numpy (BGR o gris).
             path: Ruta de salida (extensión determina formato).
-            quality: Calidad JPEG (1-100).
+            quality: Calidad JPEG (1-100), también dentro del PDF.
             compression: Compresión TIFF (none, lzw, zip, group4).
             png_level: Nivel de compresión PNG (0-9).
-            dpi: Resolución en DPI (se escribe en metadatos).
+            dpi: Resolución en DPI (se escribe en metadatos). En un PDF da el
+                tamaño de la página; si falta, se suponen 300.
 
         Returns:
             La ruta del fichero guardado.
         """
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
+        suffix = path.suffix.lower()
+
+        if suffix == ".pdf":
+            write_pdf([image], path, dpi=dpi or FALLBACK_DPI, quality=quality)
+            return path
 
         pil_img = ImageLib._ndarray_to_pil(image)
-        suffix = path.suffix.lower()
 
         save_kwargs: dict = {}
         if dpi:
@@ -308,27 +441,26 @@ class ImageLib:
             dpi: Resolución para calcular tamaño de página.
             quality: Calidad JPEG dentro del PDF. El blanco y negro puro va
                 en CCITT G4, sin pérdida.
-            append: Si True y el fichero ya existe, añade páginas al final.
+            append: Si True y el fichero ya existe, añade páginas al final y
+                conserva lo que tenía. Si algo falla, queda como estaba.
 
         Returns:
             La ruta del PDF generado.
+
+        Raises:
+            ValueError: Con ``append``, si el PDF existente no es válido, está
+                dañado o pide contraseña.
         """
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        if append and output_path.exists():
-            doc = pymupdf.open(str(output_path))
-        else:
-            doc = pymupdf.open()
-        try:
-            for item in images:
-                img = ImageLib._resolve_image(item)
-                add_pdf_page(doc, img, dpi=dpi, quality=quality)
-
-            doc.save(str(output_path))
-            total_pages = doc.page_count
-        finally:
-            doc.close()
+        total_pages = write_pdf(
+            (ImageLib._resolve_image(item) for item in images),
+            output_path,
+            dpi=dpi,
+            quality=quality,
+            append=append and output_path.exists(),
+        )
 
         log.info("PDF generado: %s (%d páginas)", output_path, total_pages)
         return output_path
