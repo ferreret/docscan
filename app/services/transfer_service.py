@@ -153,31 +153,39 @@ class TransferAbortedError(Exception):
 
 
 def resolve_destination(destination: str) -> str:
-    """Sustituye la ``~`` inicial del destino por la carpeta personal.
+    """Comprueba el destino y sustituye su ``~`` inicial por la carpeta personal.
 
     Es el único sitio que interpreta el destino configurado: lo usan todos los
     modos de ``TransferService`` y el ``app.transfer_config`` de los scripts.
-    Para ``Path``, ``~/salida`` es una ruta relativa: sin esto se escribía en
-    una carpeta llamada ``~`` dentro del directorio de trabajo.
 
-    Las demás rutas, también las relativas, se devuelven tal cual. Se mira el
-    texto y no un ``Path`` porque ``Path("./~/x")`` pierde el ``./``.
+    Solo valen las rutas absolutas (también las de red), como en el manual de
+    FlexibarNET10, y las que empiezan por ``~``. Una relativa depende de la
+    carpeta desde la que se arranca DocScan: la salida acababa en cualquier
+    sitio y el lote se daba por exportado. En Linux también son relativas las
+    rutas de Windows (``W:\\``), p. ej. en una App importada.
 
     Raises:
-        TransferAbortedError: Si no se puede saber cuál es la carpeta personal.
+        TransferAbortedError: Si falta el destino, no es una ruta absoluta o
+            no se puede saber cuál es la carpeta personal.
     """
-    if not destination.startswith("~"):
-        return destination
+    if not destination.strip():
+        raise TransferAbortedError("Falta la carpeta de destino de la transferencia")
     # os.path.expanduser conserva la barra final y, si no puede resolver la
     # carpeta personal, devuelve la ruta sin cambios. Con un HOME relativo el
     # resultado tampoco es absoluto.
     resolved = os.path.expanduser(destination)
-    if not Path(resolved).is_absolute():
+    if Path(resolved).is_absolute():
+        return resolved
+    if destination.startswith("~"):
         raise TransferAbortedError(
             f"No se puede resolver la carpeta de destino '{destination}': no se "
             "encuentra la carpeta personal. Indica una ruta absoluta"
         )
-    return resolved
+    raise TransferAbortedError(
+        f"La carpeta de destino '{destination}' no es una ruta absoluta en este "
+        "equipo: los ficheros acabarían en un sitio u otro según desde dónde se "
+        "arranque DocScan. Indica una ruta absoluta"
+    )
 
 
 def _uses_token(pattern: str, token: str) -> bool:
@@ -317,6 +325,12 @@ class TransferService:
     ) -> TransferResult:
         """Despacha por modo (sin confirmar ni retirar la salida)."""
 
+        if config.mode not in ("folder", *MULTIPAGE_MODES, "csv"):
+            return TransferResult(
+                success=False,
+                errors=[f"Modo de transferencia no soportado: '{config.mode}'"],
+            )
+
         if config.mode in ("folder", *MULTIPAGE_MODES):
             if not pages:
                 return TransferResult(
@@ -366,14 +380,7 @@ class TransferService:
         except TransferAbortedError as e:
             return TransferResult(success=False, errors=[str(e)])
 
-        if config.mode == "csv":
-            return self._transfer_csv(
-                pages, config, dest, batch_fields, batch_id, journal
-            )
-        return TransferResult(
-            success=False,
-            errors=[f"Modo de transferencia no soportado: '{config.mode}'"],
-        )
+        return self._transfer_csv(pages, config, dest, batch_fields, batch_id, journal)
 
     # ------------------------------------------------------------------
     # Documentos y nombres

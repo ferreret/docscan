@@ -8,8 +8,25 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+> **A revisar antes de actualizar**
+> - **Apps con un destino relativo** (`salida/`, `./export`, `$HOME/export`…): su
+>   transferencia **falla** hasta que se indique una ruta absoluta en
+>   Configurador → Transferencia. También en las Apps que solo transfieren con
+>   `on_transfer_advanced`, salvo si el destino está vacío. Lo ya exportado sigue en
+>   la carpeta desde la que se arrancó DocScan.
+> - **Apps de Windows usadas en Linux**: un destino como `W:\` o `\\servidor\carpeta`
+>   no es una ruta absoluta en Linux y también falla. Indica la ruta de Linux, por
+>   ejemplo la carpeta donde esté montado el recurso.
+
 ### 🐛 Corregido
 
+- **Un destino relativo ya no da el lote por exportado en una carpeta cualquiera.**
+  La salida dependía de la carpeta desde la que se arrancaba DocScan, que puede ser
+  distinta en el Workbench, en el worker y en el lanzador del escritorio. En Linux, un
+  destino de Windows como `W:\` creaba una carpeta con ese nombre. Ahora el destino
+  tiene que ser una ruta absoluta (también de red), como en el manual de
+  FlexibarNET10, o empezar por `~`. Si no, la transferencia falla con el motivo, sin
+  escribir nada ni ejecutar `on_transfer_advanced`.
 - **El AI Mode con Anthropic no podía funcionar**: usaba `claude-sonnet-4-20250514`,
   un modelo que Anthropic retiró el 15 de junio de 2026 (las peticiones devuelven un
   404) y que no se puede cambiar desde el panel. Ahora usa `claude-sonnet-5-5`. Como
