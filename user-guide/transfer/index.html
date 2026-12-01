@@ -1,0 +1,2010 @@
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Plataforma de captura, procesamiento e indexación de documentos con IA generativa">
+      
+      
+      
+        <link rel="canonical" href="https://ferreret.github.io/docscan/user-guide/transfer/">
+      
+      
+        <link rel="prev" href="../batch-manager/">
+      
+      
+        <link rel="next" href="../ai-mode/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/docscan.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Transferencia - DocScan Studio</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#transferencia" class="md-skip">
+          Saltar a contenido
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="DocScan Studio" class="md-header__button md-logo" aria-label="DocScan Studio" data-md-component="logo">
+      
+  <img src="../../assets/docscan.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DocScan Studio
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Transferencia
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Cambiar a tema oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a tema oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Cambiar a tema claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a tema claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Búsqueda" placeholder="Búsqueda" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Buscar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpiar" aria-label="Limpiar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando búsqueda
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ferreret/docscan" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ferreret/docscan
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Pestañas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../getting-started/" class="md-tabs__link">
+          
+  
+  
+  Versión Desktop
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../web/" class="md-tabs__link">
+          
+  
+  
+  Versión Web (archivada)
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DocScan Studio" class="md-nav__button md-logo" aria-label="DocScan Studio" data-md-component="logo">
+      
+  <img src="../../assets/docscan.svg" alt="logo">
+
+    </a>
+    DocScan Studio
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ferreret/docscan" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ferreret/docscan
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versión Desktop
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Versión Desktop
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guía de usuario
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guía de usuario
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio rápido
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../launcher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Launcher
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configurator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configurador
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scripting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scripting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workbench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workbench
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../batch-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gestión de lotes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transferencia
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transferencia
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#transferencia-simple" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transferencia simple
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Transferencia simple">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configuracion-general" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuración general
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#opciones-con-un-valor-desconocido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Opciones con un valor desconocido
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#imagenes-de-salida" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Imágenes de salida
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#opciones-pdf-y-csv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Opciones PDF y CSV
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conformidad-pdfa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conformidad PDF/A
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nombre-de-los-ficheros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nombre de los ficheros
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#politica-de-colision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Política de colisión
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Política de colisión">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ampliar-un-pdf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ampliar un PDF
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#transferencia-avanzada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transferencia avanzada
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Referencia
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Referencia
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/shortcuts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atajos de teclado
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/naming-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Patrones de nombre
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/scripting-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API de scripting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glosario
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versión Web (archivada)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Versión Web (archivada)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visión general
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../web/getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio rápido
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../web/workbench/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workbench web
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../web/admin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Administración
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../web/deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Despliegue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#transferencia-simple" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transferencia simple
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Transferencia simple">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configuracion-general" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuración general
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#opciones-con-un-valor-desconocido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Opciones con un valor desconocido
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#imagenes-de-salida" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Imágenes de salida
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#opciones-pdf-y-csv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Opciones PDF y CSV
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conformidad-pdfa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conformidad PDF/A
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nombre-de-los-ficheros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nombre de los ficheros
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#politica-de-colision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Política de colisión
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Política de colisión">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ampliar-un-pdf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ampliar un PDF
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#transferencia-avanzada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transferencia avanzada
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="transferencia"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m23 12-4-4v3h-9v2h9v3M1 18V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3h-2V6H3v12h12v-3h2v3a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2"/></svg></span> Transferencia<a class="headerlink" href="#transferencia" title="Permanent link">&para;</a></h1>
+<h2 id="transferencia-simple">Transferencia simple<a class="headerlink" href="#transferencia-simple" title="Permanent link">&para;</a></h2>
+<p>Copia los ficheros procesados a una carpeta de destino con patrón de nombres configurable.</p>
+<h3 id="configuracion-general">Configuración general<a class="headerlink" href="#configuracion-general" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Habilitar transferencia estándar</td>
+<td>Desmarcada, solo se ejecuta el evento <code>on_transfer_advanced</code> (si está definido)</td>
+</tr>
+<tr>
+<td>Modo</td>
+<td>Ver la tabla de abajo</td>
+</tr>
+<tr>
+<td>Destino</td>
+<td>Carpeta donde se dejan los ficheros. Tiene que ser una ruta absoluta o empezar por <code>~</code>, la carpeta personal (ver las notas)</td>
+</tr>
+<tr>
+<td>Crear subdirectorios por lote</td>
+<td>En modo <code>folder</code>, una subcarpeta <code>batch_&lt;id&gt;</code> por lote</td>
+</tr>
+<tr>
+<td>Incluir metadatos JSON</td>
+<td>En modo <code>folder</code>, un <code>.json</code> junto a cada fichero con los barcodes, el texto OCR y los campos de indexación</td>
+</tr>
+<tr>
+<td>Si ya existe</td>
+<td>Política de colisión (ver más abajo)</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">El destino no puede ser una ruta relativa</p>
+<p><code>salida/</code> o <code>./export</code> dependen de la carpeta desde la que se arranca
+DocScan, que puede ser distinta en el Workbench y en el worker. Con un
+destino así la transferencia falla con el motivo y no se escribe nada,
+aunque la App solo use <code>on_transfer_advanced</code> (en ese caso el destino puede
+quedar vacío). Como en FlexibarNET 10, usa una ruta absoluta:</p>
+<ul>
+<li><strong>Linux</strong>: <code>/archivo/salida</code>.</li>
+<li><strong>Windows</strong>: <code>C:\Salida</code> o una ruta de red, <code>\\servidor\compartido</code>.</li>
+</ul>
+<p>Las variables como <code>$HOME</code> o <code>%USERPROFILE%</code> no se sustituyen. Una ruta de
+Windows no vale en Linux: si llevas una App de un equipo a otro, cambia su
+destino.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Destinos que empiezan por <code>~</code></p>
+<p><code>~/salida</code> es la carpeta <code>salida</code> dentro de la carpeta personal del usuario
+que <strong>ejecuta</strong> DocScan. Si el worker desatendido corre con otro usuario, no
+es la misma carpeta que en el Workbench: en ese caso, usa una ruta absoluta.
+Si no se puede resolver (por ejemplo, <code>~usuario</code> con un usuario que no
+existe), la transferencia falla con el motivo y no se escribe nada.</p>
+</div>
+<h3 id="modos">Modos<a class="headerlink" href="#modos" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Modo</th>
+<th>Qué genera</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>folder</code></td>
+<td>Un fichero por página en la carpeta de destino (con conversión de formato opcional)</td>
+</tr>
+<tr>
+<td><code>pdf</code></td>
+<td>PDF multipágina, por lote o por documento, con <a href="#conformidad-pdfa">conformidad PDF/A</a> opcional</td>
+</tr>
+<tr>
+<td><code>tiff</code></td>
+<td>TIFF multipágina, por lote o por documento</td>
+</tr>
+<tr>
+<td><code>csv</code></td>
+<td>Un CSV con los campos de indexación</td>
+</tr>
+</tbody>
+</table>
+<h3 id="opciones-con-un-valor-desconocido">Opciones con un valor desconocido<a class="headerlink" href="#opciones-con-un-valor-desconocido" title="Permanent link">&para;</a></h3>
+<p>Una App importada o editada a mano puede traer un valor que DocScan no conoce,
+como <code>skip</code> en <em>Si ya existe</em>. La transferencia <strong>falla sin escribir nada</strong> y dice
+qué opción es y qué valor tiene. Se comprueba el <em>Modo</em> y, si influyen en esa
+transferencia, estas opciones:</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Clave</th>
+<th>Valores</th>
+<th>Cuándo se comprueba</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agrupación</td>
+<td><code>grouping</code></td>
+<td><code>batch</code>, <code>document</code></td>
+<td><code>pdf</code> y <code>tiff</code></td>
+</tr>
+<tr>
+<td>Página separadora</td>
+<td><code>separator_page</code></td>
+<td><code>include</code>, <code>exclude</code></td>
+<td><code>folder</code>, <code>pdf</code> y <code>tiff</code></td>
+</tr>
+<tr>
+<td>Nombre por</td>
+<td><code>name_mode</code></td>
+<td><code>pattern</code>, <code>script</code></td>
+<td><code>folder</code>, <code>pdf</code> y <code>tiff</code></td>
+</tr>
+<tr>
+<td>Si ya existe</td>
+<td><code>collision_policy</code></td>
+<td><code>suffix</code>, <code>overwrite</code>, <code>merge</code></td>
+<td><code>folder</code>, <code>pdf</code> y <code>tiff</code></td>
+</tr>
+<tr>
+<td>Color</td>
+<td><code>output_color_mode</code></td>
+<td><code>color</code>, <code>grayscale</code>, <code>bw</code></td>
+<td><code>pdf</code>, <code>tiff</code> y, si se convierte el formato, <code>folder</code></td>
+</tr>
+<tr>
+<td>Compresión TIFF</td>
+<td><code>output_tiff_compression</code></td>
+<td><code>lzw</code>, <code>zip</code>, <code>none</code>, <code>group4</code></td>
+<td><code>tiff</code> y, si se escribe un TIFF comprimido, <code>folder</code></td>
+</tr>
+</tbody>
+</table>
+<p>Los valores tienen que ser exactos: <code>Script</code>, con mayúscula, no vale. Si la opción
+está vacía o es <code>null</code>, no se rechaza.</p>
+<p>Para corregirlo, elige otro valor en la pestaña Transferencia del Configurador y
+guarda la App. <em>Color</em> no se ve en el modo <code>pdf</code>, y <em>Compresión TIFF</em> no siempre
+se ve en <code>folder</code>: cambia el modo a <code>tiff</code>, elige el valor y vuelve a poner el
+modo anterior. Con la transferencia estándar desactivada no se comprueba nada
+de esto.</p>
+<h3 id="imagenes-de-salida">Imágenes de salida<a class="headerlink" href="#imagenes-de-salida" title="Permanent link">&para;</a></h3>
+<p>En el modo <code>folder</code>, el grupo «Imágenes de salida» convierte cada página al
+transferirla:</p>
+<table>
+<thead>
+<tr>
+<th>Formato</th>
+<th>Extensión</th>
+<th>Características</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original</td>
+<td>la de origen</td>
+<td>Se copia sin convertir</td>
+</tr>
+<tr>
+<td>TIFF</td>
+<td>.tif</td>
+<td>Compresión LZW, Deflate (zip), Group4 o ninguna</td>
+</tr>
+<tr>
+<td>JPEG</td>
+<td>.jpg</td>
+<td>Calidad configurable (1-100)</td>
+</tr>
+<tr>
+<td>PNG</td>
+<td>.png</td>
+<td>Sin pérdida, compresión 0-9</td>
+</tr>
+<tr>
+<td>PDF</td>
+<td>.pdf</td>
+<td>Un PDF de una página por cada página, sin PDF/A</td>
+</tr>
+</tbody>
+</table>
+<p>También se pueden cambiar los DPI y el color (original, gris o B/N). Para un PDF
+multipágina o para PDF/A, usa el modo <code>pdf</code>.</p>
+<p>En B/N, los grises por encima del umbral salen blancos y los demás, negros. El
+umbral es 128 y no tiene control en el Configurador: se cambia con el AI Mode
+(<code>output_bw_threshold</code>, de 0 a 255). No es el umbral de la pestaña Imagen, que se
+aplica al guardar las páginas del lote.</p>
+<p>Al cambiar los DPI, la imagen se redimensiona desde los que tiene guardados. Si
+faltan o no son fiables, se suponen 300, tanto en este modo como en <code>pdf</code> y <code>tiff</code>.
+No son fiables los menores de 50, ni 72 y 96, que son los valores que muchos
+programas escriben cuando no los conocen. DocScan guarda con cada página los DPI
+del escáner o del fichero importado, y los conserva al rotarla. En las páginas de
+un PDF son 300, los que usa para generar la imagen.</p>
+<p>En el <strong>PDF por página</strong>:</p>
+<ul>
+<li><strong>El tamaño de la página es el del papel</strong>, según los DPI de la imagen, con el
+  mismo criterio. Con los DPI en «(original)», la resolución de la imagen no
+  cambia. Si eliges otros, cambia la imagen, pero no el tamaño de la página.</li>
+<li><strong>La compresión es la del modo <code>pdf</code></strong>: CCITT G4 sin pérdida para el blanco y
+  negro puro, JPEG de un canal para el gris y JPEG para el color. La calidad JPEG
+  es la de «Imágenes de salida» (85 por defecto). El Configurador solo la muestra
+  con <code>jpg</code>: para cambiarla, elige <code>jpg</code>, ajústala y vuelve a <code>pdf</code>.</li>
+<li><strong>«Fusionar»</strong> añade la página al final del PDF y conserva lo que ya tenía:
+  páginas, enlaces, marcadores, adjuntos, metadatos y protección. Si algo falla, el
+  PDF queda como estaba.</li>
+</ul>
+<p>Si una App trae otro formato, como <code>jpeg</code> o <code>bmp</code>, el Configurador lo muestra y lo
+conserva al guardar. Si DocScan no sabe generarlo, la transferencia falla.</p>
+<div class="admonition warning">
+<p class="admonition-title">Límites del PDF por página</p>
+<ul>
+<li><strong>Tamaño</strong>: si no se conocen los DPI reales, se suponen 300. Si eran otros, el
+  tamaño no es el del papel. Por ejemplo, un A4 a 200 DPI sale un tercio más
+  estrecho y más bajo. La imagen es la misma. Pasa con:<ul>
+<li>las imágenes sin DPI, o con unos que no son fiables;</li>
+<li>las páginas guardadas con la v0.1.12 o una anterior, que tienen 300 o
+  ninguno fiable. Para corregirlas, hay que volver a escanearlas o importarlas.</li>
+</ul>
+</li>
+<li><strong>Cambios de escala</strong>: si un script cambia la escala de la imagen, la página
+  conserva sus DPI y sale con otro tamaño. También pasa con un paso <code>Resize</code> con
+  «Guardar el resultado en el fichero de la página» marcado.</li>
+<li><strong>«Fusionar»</strong>: no se puede ampliar un PDF que pide contraseña para abrirlo, ni
+  uno en el que se detectan daños, porque se podría perder contenido. La
+  transferencia falla con el motivo y el PDF queda como estaba.</li>
+<li><strong>PDF/A</strong>: no está disponible; ver <a href="#conformidad-pdfa">Conformidad PDF/A</a>.</li>
+</ul>
+</div>
+<div class="admonition info">
+<p class="admonition-title">Group4 es solo blanco y negro</p>
+<p>Como en FlexibarNET 10, un TIFF cuyas páginas son todas blanco y negro se
+guarda a 1 bit en Group4. Si alguna página está en gris o en color, el
+fichero entero va en LZW y no se binariza nada.</p>
+</div>
+<p>En el modo <code>tiff</code> se aplican también el color, los DPI y la compresión del
+grupo «Imágenes de salida».</p>
+<h3 id="opciones-pdf-y-csv">Opciones PDF y CSV<a class="headerlink" href="#opciones-pdf-y-csv" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Opciones PDF</strong> (modo <code>pdf</code>): <em>DPI del PDF</em> (200 por defecto, de 72 a 600),
+  <em>Calidad JPEG</em> de las imágenes dentro del PDF (85) y
+  <a href="#conformidad-pdfa"><em>Conformidad PDF/A</em></a>.</li>
+<li><strong>Compresión de las páginas</strong> en el modo <code>pdf</code>, también sin PDF/A: las páginas en
+  blanco y negro puro van a 1 bit en CCITT G4, sin pérdida; las grises, en JPEG
+  de un canal, y las de color, en JPEG. La calidad JPEG no afecta al blanco y
+  negro.</li>
+<li><strong>Opciones CSV</strong> (modo <code>csv</code>): <em>Separador</em> (<code>;</code> por defecto) y <em>Campos</em>, los
+  campos de indexación que forman las columnas, separados por coma. Vacío = los
+  de la primera página. El CSV lleva además <code>page_index</code> e <code>image_path</code>, una
+  fila por página, y su nombre sale siempre del patrón, nunca del script de
+  nombre.</li>
+</ul>
+<h3 id="conformidad-pdfa">Conformidad PDF/A<a class="headerlink" href="#conformidad-pdfa" title="Permanent link">&para;</a></h3>
+<p>PDF/A (ISO 19005) es un PDF restringido para que se vea igual dentro de muchos
+años. Lo piden administraciones, hospitales y archivos. Se elige en <strong>Opciones
+PDF</strong> y solo afecta al modo <code>pdf</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Cuándo usarla</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ninguna</td>
+<td>Por defecto: PDF corriente</td>
+</tr>
+<tr>
+<td>PDF/A-1b</td>
+<td>Cuando el cliente lo pide por su nombre. Es el más exigido en licitaciones</td>
+</tr>
+<tr>
+<td>PDF/A-2b</td>
+<td>En los demás casos. Admite más contenido al ampliar ficheros, por ejemplo transparencias</td>
+</tr>
+</tbody>
+</table>
+<p>No se ofrecen los niveles «a» ni «u»: piden una estructura o un texto que las
+páginas escaneadas no tienen.</p>
+<p>El fichero se valida después de guardarlo. <strong>Si no cumple el nivel, la
+transferencia falla</strong> y muestra el motivo entre corchetes: nunca se entrega un
+PDF corriente en lugar del PDF/A pedido. El destino queda como estaba.</p>
+<p>Con «Fusionar» se convierte el fichero entero cada vez que se amplía, incluido lo
+que ya tenía:</p>
+<ul>
+<li><strong>Falla</strong> si el PDF existente no se puede validar. Pasa, por ejemplo, con
+  fuentes sin incrustar, formularios o ficheros adjuntos. La validación solo
+  aprueba lo que sabe comprobar, así que puede rechazar un PDF que sí cumple.</li>
+<li><strong>Falla</strong> si se detectan daños en el PDF existente: al convertirlo se perdería
+  lo que no se puede leer.</li>
+<li><strong>Falla</strong> si el PDF existente está protegido, aunque se abra sin contraseña.
+  PDF/A no admite cifrado y DocScan no quita la protección. Para seguir, quítala
+  con la clave del propietario, usa otro nombre de fichero o elige <strong>Ninguna</strong> en
+  <em>Conformidad PDF/A</em>: así se amplía y sigue protegido.</li>
+<li><strong>Se conservan</strong> los enlaces, el título, el autor y el resto de datos básicos.</li>
+<li><strong>Se quitan</strong>, porque la norma no los admite, las anotaciones ocultas, el
+  JavaScript del documento, las presentaciones alternativas y los metadatos XMP
+  no estándar. Si se quita algo, se avisa en el panel Log.</li>
+</ul>
+<p>Los ficheros que crean los scripts con <code>ImageLib</code> <strong>no</strong> heredan este nivel: son
+PDF corrientes.</p>
+<p>PDF/A tampoco está disponible con un <strong>PDF por página</strong> (modo <code>folder</code> con formato
+<code>pdf</code>). Si la App tiene un nivel PDF/A, la transferencia falla sin escribir nada. En esa
+combinación, la pestaña Transferencia muestra <em>Conformidad PDF/A</em> y un aviso. Hay
+dos formas de seguir:</p>
+<ul>
+<li><strong>Para generar PDF/A</strong>, elige el modo <code>pdf</code>.</li>
+<li><strong>Para seguir con un PDF por página sin PDF/A</strong>, elige <strong>Ninguna</strong> en <em>Conformidad
+  PDF/A</em> y guarda. El formato <code>pdf</code> se conserva.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Apps con el antiguo modo <code>pdfa</code></p>
+<p>Hasta la v0.1.12, <code>pdfa</code> generaba un PDF corriente y, con «Fusionar», borraba
+contenido del PDF existente, como los enlaces, los adjuntos y el título. Esas
+Apps pasan a usar el modo <code>pdf</code> con <strong>PDF/A-2b</strong>, sin tocar nada. Los ficheros
+ya exportados no cambian y <strong>no son PDF/A</strong>. Si una App guardada con esta
+versión se abre en la v0.1.12 o una anterior, la conformidad se ignora y sale
+un PDF corriente.</p>
+</div>
+<h3 id="documentos">Documentos<a class="headerlink" href="#documentos" title="Permanent link">&para;</a></h3>
+<p>Un <strong>documento</strong> es el tramo de páginas que va de una página separadora a la
+siguiente (ver <a href="../pipeline/#separador-de-documento">Pipeline</a>). En los modos
+<code>pdf</code> y <code>tiff</code>, la <strong>agrupación</strong> decide si sale un fichero por lote o
+uno <strong>por documento</strong>. Sin separadores, el lote entero es un documento y
+ambas opciones dan lo mismo.</p>
+<p>La <strong>página separadora</strong> puede:</p>
+<ul>
+<li><strong>Incluirse</strong> (por defecto): es la portada del documento, como en
+  FlexibarNET 10.</li>
+<li><strong>Descartarse</strong>: es una hoja separadora que no se transfiere. Vale para
+  <code>folder</code>, <code>pdf</code> y <code>tiff</code>; en <code>csv</code> no aparece el grupo Documentos.</li>
+</ul>
+<p>Con la página separadora descartada, la transferencia no empieza si:</p>
+<ul>
+<li>un documento solo tiene la hoja separadora (quedaría vacío), o</li>
+<li>hay páginas antes de la primera hoja separadora (no pertenecen a ningún
+  documento).</li>
+</ul>
+<h3 id="nombre-de-los-ficheros">Nombre de los ficheros<a class="headerlink" href="#nombre-de-los-ficheros" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Por patrón</strong>: ver <a href="../../reference/naming-patterns/">Patrones de nombre</a>,
+  con las variables de documento <code>{separator}</code>, <code>{document_index}</code> y
+  <code>{document_id}</code>.</li>
+<li><strong>Por script</strong>: una función <code>file_name(page, document, batch, app)</code> devuelve
+  la subruta sin extensión. Ver
+  <a href="../scripting/#script-de-nombre-de-fichero">Script de nombre de fichero</a>.</li>
+</ul>
+<p>Los nombres de todos los ficheros se calculan <strong>antes de escribir el
+primero</strong>: si el script de nombre falla o un documento no tiene el valor que
+pide el patrón, la transferencia no se hace y no queda salida a medias.</p>
+<p>Si algo falla <strong>durante</strong> la escritura (disco lleno, permisos, un fichero
+ilegible) o después falla <code>on_transfer_advanced</code>, DocScan <strong>retira lo ya
+escrito</strong>: borra los ficheros nuevos y devuelve a su contenido anterior los que
+había sobrescrito o ampliado con «Fusionar». El destino queda como estaba y el
+reintento no duplica páginas ni crea ficheros <code>_1</code>.</p>
+<h3 id="politica-de-colision">Política de colisión<a class="headerlink" href="#politica-de-colision" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Política</th>
+<th>Comportamiento</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sufijo</td>
+<td>Añade <code>_1</code>, <code>_2</code>… si ya existe</td>
+</tr>
+<tr>
+<td>Sobreescribir</td>
+<td>Reemplaza el fichero existente</td>
+</tr>
+<tr>
+<td>Fusionar</td>
+<td>Añade las páginas <strong>al final</strong> del PDF/TIFF existente</td>
+</tr>
+</tbody>
+</table>
+<p>Con un modo multipágina y «Fusionar», las páginas que acaban con el mismo
+nombre se juntan en un fichero aunque no sean consecutivas o lleguen en otro
+lote. Es el archivo «un TIFF por número de petición» de las Apps del Hospital
+Arnau de Vilanova. El fichero se amplía de forma atómica, también el PDF por
+página: un fallo a mitad no lo deja corrupto.</p>
+<h4 id="ampliar-un-pdf">Ampliar un PDF<a class="headerlink" href="#ampliar-un-pdf" title="Permanent link">&para;</a></h4>
+<p>Vale para el modo <code>pdf</code>, por lote o por documento, y para el
+<a href="#imagenes-de-salida">PDF por página</a>:</p>
+<ul>
+<li><strong>Sin PDF/A</strong>, las páginas se añaden sin reescribir lo anterior. Se conservan las
+  páginas, los enlaces, los marcadores, los adjuntos, los metadatos y la protección,
+  con las mismas claves y restricciones.</li>
+<li><strong>Con PDF/A</strong>, que solo existe en el modo <code>pdf</code>, se convierte el fichero entero (ver
+  <a href="#conformidad-pdfa">Conformidad PDF/A</a>).</li>
+<li>El PDF conserva sus permisos. En Linux también se puede ampliar uno de solo lectura.
+  Mientras se amplía, la copia de seguridad y los temporales de PDF/A pueden tener un
+  momento los permisos por defecto. Si el contenido es confidencial, limita el acceso
+  a la carpeta de destino.</li>
+</ul>
+<p><strong>La transferencia falla</strong> con el motivo, y el PDF queda como estaba, si:</p>
+<ul>
+<li>pide contraseña para abrirlo;</li>
+<li>se detectan daños, porque se podría perder contenido. Con PDF/A se detectan más:
+  sin PDF/A no hace falta, porque no se reescribe lo que ya tenía el fichero;</li>
+<li>con PDF/A, está protegido aunque se abra sin contraseña.</li>
+</ul>
+<h2 id="transferencia-avanzada">Transferencia avanzada<a class="headerlink" href="#transferencia-avanzada" title="Permanent link">&para;</a></h2>
+<p>Para necesidades complejas, usar el evento <code>on_transfer_advanced</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">on_transfer_advanced</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">batch</span><span class="p">,</span> <span class="n">pages</span><span class="p">,</span> <span class="n">result</span><span class="p">):</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="c1"># Corre después de la transferencia simple (si está activada), igual en</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="c1"># el Workbench y en el worker desatendido.</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pages</span><span class="p">:</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="n">destino</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="sa">f</span><span class="s2">"/archivo/</span><span class="si">{</span><span class="n">batch</span><span class="o">.</span><span class="n">fields</span><span class="p">[</span><span class="s1">'cliente'</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">fields</span><span class="p">[</span><span class="s1">'id_doc'</span><span class="p">]</span><span class="si">}</span><span class="s2">.pdf"</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="n">destino</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="c1"># ... lógica de exportación personalizada</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="k">return</span> <span class="kc">True</span>  <span class="c1"># False (o una excepción) hace fallar la transferencia</span>
+</code></pre></div>
+<p>Cada página de <code>pages</code> tiene <code>image_path</code>, <code>page_index</code>, <code>fields</code>, <code>ocr_text</code>,
+<code>first_barcode</code>, <code>barcodes</code>, <code>is_separator</code>, <code>separator_value</code> e <code>image</code>; el
+evento también puede declarar <code>documents</code>. Para un fichero por documento no
+hace falta script: ver <a href="#documentos">Documentos</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/ferreret/docscan" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.suggest", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>
