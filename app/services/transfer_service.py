@@ -16,7 +16,7 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 from collections.abc import Callable
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 import pymupdf
@@ -107,6 +107,28 @@ def normalize_output_format(value: Any) -> str:
     text = str(value)
     known = text.strip().lower().strip(".")
     return known if known in OUTPUT_FORMATS else text
+
+
+class TransferOption(NamedTuple):
+    """Opción de ``TransferConfig`` con una lista cerrada de valores."""
+
+    label: str  # Nombre del control en el Configurador
+    values: tuple[str, ...]
+
+
+# Los valores de cada opción. Cualquier otro se rechaza (ver option_problem).
+TRANSFER_OPTIONS = {
+    "grouping": TransferOption("Agrupación", ("batch", "document")),
+    "separator_page": TransferOption("Página separadora", ("include", "exclude")),
+    "name_mode": TransferOption("Nombre por", ("pattern", "script")),
+    "collision_policy": TransferOption(
+        "Si ya existe", ("suffix", "overwrite", "merge")
+    ),
+    "output_color_mode": TransferOption("Color", ("color", "grayscale", "bw")),
+    "output_tiff_compression": TransferOption(
+        "Compresión TIFF", ("lzw", "zip", "none", "group4")
+    ),
+}
 
 
 @dataclass
@@ -261,6 +283,75 @@ def conformance_problem(config: TransferConfig) -> str | None:
     return None
 
 
+def _writes_tiff(config: TransferConfig, pages: list[dict[str, Any]]) -> bool:
+    """¿Se comprime algún TIFF con ``output_tiff_compression``?"""
+    if config.mode != "folder":
+        return config.mode == "tiff"
+    if config.output_format:
+        return config.output_format.lower().strip(".") in ("tif", "tiff")
+    # Sin convertir, las páginas se copian: solo se comprimen al fusionarlas.
+    return config.collision_policy == "merge" and any(
+        Path(page.get("image_path") or "").suffix.lower() in (".tif", ".tiff")
+        for page in pages
+    )
+
+
+def _used_options(config: TransferConfig, pages: list[dict[str, Any]]) -> list[str]:
+    """Claves de ``TRANSFER_OPTIONS`` que influyen en esta transferencia."""
+    if config.mode == "csv":
+        return []
+    multipage = config.mode in MULTIPAGE_MODES
+    used = {
+        "grouping": multipage,
+        "separator_page": True,
+        "name_mode": True,
+        "collision_policy": True,
+        "output_color_mode": multipage or bool(config.output_format),
+        "output_tiff_compression": _writes_tiff(config, pages),
+    }
+    return [key for key in TRANSFER_OPTIONS if used[key]]
+
+
+def option_problem(config: TransferConfig, pages: list[dict[str, Any]]) -> str | None:
+    """Comprueba las opciones con lista de valores antes de escribir nada.
+
+    Tratar un valor desconocido como otro exporta algo distinto de lo pedido:
+    con ``collision_policy: "skip"`` se creaban copias. Solo se comprueban las
+    opciones que influyen en esta transferencia. Las vacías o ``None`` no se
+    rechazan.
+
+    Returns:
+        None si se puede transferir, o el motivo por el que no.
+    """
+    unknown = {
+        key: value
+        for key in _used_options(config, pages)
+        if (value := getattr(config, key)) not in ("", None)
+        and value not in TRANSFER_OPTIONS[key].values
+    }
+    if not unknown:
+        return None
+    details = "; ".join(
+        f"«{TRANSFER_OPTIONS[key].label}» ({key}): {value!r}"
+        for key, value in unknown.items()
+    )
+    problem = (
+        f"Hay opciones de transferencia con un valor desconocido: {details}. "
+        "Elige otro en Configurador → Transferencia y guarda la App"
+    )
+    # La pestaña no siempre muestra estas opciones; con «tiff» se ven todas.
+    if (config.mode == "pdf" and "output_color_mode" in unknown) or (
+        config.mode == "folder"
+        and config.output_format != "tiff"
+        and "output_tiff_compression" in unknown
+    ):
+        problem += (
+            ". Si alguna no se ve, cambia el modo a «tiff», elige su valor y "
+            "vuelve a poner el modo anterior"
+        )
+    return problem
+
+
 def document_problems(
     pages: list[dict[str, Any]], config: TransferConfig
 ) -> str | None:
@@ -391,7 +482,7 @@ class TransferService:
                 errors=[f"Modo de transferencia no soportado: '{config.mode}'"],
             )
 
-        problem = conformance_problem(config)
+        problem = conformance_problem(config) or option_problem(config, pages)
         if problem:
             return TransferResult(success=False, errors=[problem])
 
