@@ -19,6 +19,14 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 >   solo se podía elegir con el AI Mode) **o con un formato que no estaba en la lista**,
 >   como `jpeg` o `bmp`: si se guardaron en el Configurador, el formato pasó a
 >   «(original)». Compruébalo en *Configurador → Transferencia → Formato*.
+> - **Un PDF por página**: las páginas salen ahora con el tamaño del papel y, en blanco
+>   y negro, sin pérdida. Los PDF ya exportados no cambian: con los DPI en
+>   «(original)», sus páginas miden unas cuatro veces más de ancho y de alto si la
+>   imagen está a 300 DPI.
+> - **Apps que cambian los DPI al transferir** (modos `folder`, `pdf` y `tiff`): las
+>   imágenes sin DPI, con 72 o con menos de 50 se tratan como si fueran de 300. Antes, un
+>   PNG o un JPG sin DPI se trataba como de 72: al pedir 300, se ampliaba más de cuatro
+>   veces.
 > - **Scripts que leen `app.transfer_config`**: el modo `"pdfa"` aparece ahora como
 >   `"pdf"`, con `pdf_conformance` a `"PdfA2b"`.
 > - **Al volver a la v0.1.12 o a una anterior**, o al importar en ella una App guardada
@@ -35,8 +43,8 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
   su lugar. No está disponible para un PDF por página ni para los ficheros que crean
   los scripts.
 - **Un PDF por página desde el Configurador**: en el modo `folder`, *Formato* ofrece
-  `pdf`, como en FlexibarNET10. El manual explica sus límites: el tamaño de la página,
-  la compresión y «Fusionar».
+  `pdf`, como en FlexibarNET10. El manual explica cómo se calcula el tamaño de la
+  página y los límites que quedan.
 - **Validación con veraPDF**, el validador de referencia de PDF/A, en el CI. Antes de
   programarlo, se comprobaron con veraPDF 1.30.4 31 ficheros sintéticos en los
   niveles 1b y 2b.
@@ -52,6 +60,26 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ### 🐛 Corregido
 
+- **El PDF por página sale con el tamaño del papel y la compresión del modo `pdf`.** Lo
+  escribía Pillow: sin DPI de salida, un A4 a 300 DPI medía 2480×3508 puntos en lugar de
+  595×842. Además, todas las páginas cargadas de un TIFF iban en JPEG RGB y no se
+  aplicaba la calidad JPEG. Ahora el tamaño sale de los DPI de la imagen. Si faltan, son
+  72 o son menos de 50, se suponen 300. La resolución de la imagen solo cambia si se
+  piden otros DPI. `ImageLib.save` escribe los PDF de la misma forma.
+- **«Fusionar» ya funciona con un PDF por página, y `ImageLib.merge_to_pdf(append=True)`
+  en los scripts.** Los dos fallaban siempre con «save to original must be
+  incremental», aunque el AI Mode recomienda esa función. Ahora las páginas se añaden a
+  una copia, sin reescribir lo anterior, y la copia sustituye al original solo si todo
+  va bien. Así se conservan los enlaces, los adjuntos, los metadatos y la protección. Si
+  algo falla después, la transferencia devuelve el PDF a su contenido anterior. No se
+  amplían los PDF que piden contraseña para abrirlos ni los que tienen daños
+  detectables: MuPDF los repara sin avisar y puede perder contenido.
+- **Al cambiar los DPI de salida, la imagen ya no se amplía ni se remuestrea sin
+  motivo**, en los modos `folder`, `pdf` y `tiff`. Con 300 DPI, un PNG o un JPG sin ese
+  dato pasaba de 2480 a 10333 píxeles de ancho. Un PNG que ya estaba a 300, de 2480 a
+  2488, porque se lee como 299,9994.
+- **Las zonas transparentes de una imagen salen blancas en el PDF**, también en el modo
+  `pdf`, donde se veía el color de debajo, normalmente negro.
 - **Guardar una App en el Configurador ya no cambia el formato de salida**, aunque no
   se tocara nada. El desplegable no tenía `pdf`, que el AI Mode sí puede elegir, y
   cualquier formato que no estuviera en la lista pasaba a «(original)»: las páginas se

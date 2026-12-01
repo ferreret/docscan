@@ -61,18 +61,36 @@ transferirla:
 También se pueden cambiar los DPI y el color (original, gris o B/N). Para un PDF
 multipágina o para PDF/A, usa el modo `pdf`.
 
+Al cambiar los DPI, la imagen se redimensiona desde los que tiene guardados. Si
+faltan o no son fiables, se suponen 300, tanto en este modo como en `pdf` y `tiff`.
+No son fiables los menores de 50, ni 72, que es el valor que queda cuando no se
+conocen.
+
+En el **PDF por página**:
+
+- **El tamaño de la página es el del papel**, según los DPI de la imagen, con el
+  mismo criterio. Con los DPI en «(original)», la resolución de la imagen no
+  cambia. Si eliges otros, cambia la imagen, pero no el tamaño de la página.
+- **La compresión es la del modo `pdf`**: CCITT G4 sin pérdida para el blanco y
+  negro puro, JPEG de un canal para el gris y JPEG para el color. La calidad JPEG
+  es la de «Imágenes de salida» (85 por defecto). El Configurador solo la muestra
+  con `jpg`: para cambiarla, elige `jpg`, ajústala y vuelve a `pdf`.
+- **«Fusionar»** añade la página al final del PDF y conserva lo que ya tenía:
+  páginas, enlaces, marcadores, adjuntos, metadatos y protección. Si algo falla, el
+  PDF queda como estaba.
+
 Si una App trae otro formato, como `jpeg` o `bmp`, el Configurador lo muestra y lo
 conserva al guardar. Si DocScan no sabe generarlo, la transferencia falla.
 
 !!! warning "Límites del PDF por página"
-    - **Tamaño**: con los DPI en «(original)», el tamaño de la página se calcula a
-      72 DPI. Un A4 escaneado a 300 DPI sale unas cuatro veces más ancho y más
-      alto, aunque la imagen es la misma. Para conservar el tamaño del papel, usa
-      el modo `pdf`.
-    - **Compresión**: todas las páginas van en JPEG con una calidad fija, también
-      las de blanco y negro. No se aplica la compresión del modo `pdf`.
-    - **«Fusionar»**: si ya hay un PDF con ese nombre, la transferencia falla y el
-      destino queda como estaba. Para ampliar un PDF, usa el modo `pdf`.
+    - **Tamaño**: DocScan no guarda con cada página los DPI con los que se escaneó o
+      importó: escribe 300 o ninguno, y entonces se suponen 300. Si eran otros, el
+      tamaño no es el del papel. Por ejemplo, un A4 a 200 DPI sale un tercio más
+      estrecho y más bajo. La imagen es la misma.
+    - **«Fusionar»**: no se puede ampliar un PDF que pide contraseña para abrirlo, ni
+      uno en el que se detectan daños, porque se podría perder contenido. La
+      transferencia falla con el motivo y el PDF queda como estaba.
+    - **PDF/A**: no está disponible; ver [Conformidad PDF/A](#conformidad-pdfa).
 
 !!! info "Group4 es solo blanco y negro"
     Como en FlexibarNET 10, un TIFF cuyas páginas son todas blanco y negro se
@@ -199,7 +217,8 @@ Con un modo multipágina y «Fusionar», las páginas que acaban con el mismo
 nombre se juntan en un fichero aunque no sean consecutivas o lleguen en otro
 lote. Es el archivo «un TIFF por número de petición» de las Apps del Hospital
 Arnau de Vilanova. El fichero se reescribe de forma atómica: un fallo a mitad
-no lo deja corrupto.
+no lo deja corrupto. El PDF por página también se amplía de forma atómica (ver
+[Imágenes de salida](#imagenes-de-salida)).
 
 ## Transferencia avanzada
 
