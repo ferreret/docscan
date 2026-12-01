@@ -16,8 +16,8 @@ Descarga la última versión de
 
 | Sistema | Fichero |
 |---------|---------|
-| Linux | `docscan-0.1.11-x86_64.AppImage` |
-| Windows | `docscan-0.1.11-setup.exe` |
+| Linux | `docscan-0.1.12-x86_64.AppImage` |
+| Windows | `docscan-0.1.12-setup.exe` |
 
 Cada release publica también `SHA256SUMS.txt`, con el SHA-256 de cada
 instalador, para comprobar la descarga. No hace falta instalar Python.
@@ -26,8 +26,8 @@ instalador, para comprobar la descarga. No hace falta instalar Python.
 
     ```bash
     sha256sum -c SHA256SUMS.txt --ignore-missing
-    chmod +x docscan-0.1.11-x86_64.AppImage
-    ./docscan-0.1.11-x86_64.AppImage
+    chmod +x docscan-0.1.12-x86_64.AppImage
+    ./docscan-0.1.12-x86_64.AppImage
     ```
 
     Los AppImage necesitan FUSE 2. Si al arrancar sale `error loading
@@ -36,7 +36,7 @@ instalador, para comprobar la descarga. No hace falta instalar Python.
 
 === "Windows"
 
-    Ejecuta `docscan-0.1.11-setup.exe` y sigue el asistente.
+    Ejecuta `docscan-0.1.12-setup.exe` y sigue el asistente.
 
 ### Actualizaciones
 

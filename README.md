@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ferreret/docscan/releases/latest"><img src="https://img.shields.io/badge/version-0.1.11-blue?style=flat-square" alt="Version"></a>
+  <a href="https://github.com/ferreret/docscan/releases/latest"><img src="https://img.shields.io/badge/version-0.1.12-blue?style=flat-square" alt="Version"></a>
   <img src="https://img.shields.io/badge/python-3.14-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/PySide6-6.11-41CD52?style=flat-square&logo=qt&logoColor=white" alt="PySide6">
   <img src="https://img.shields.io/badge/tests-1226_passing-brightgreen?style=flat-square" alt="Tests">
@@ -60,6 +60,18 @@ generative AI to create and configure applications.
 ```
 📥 Scan / import → 🔄 Pipeline (image · barcode · OCR · scripts) → ✅ Review and index → 📤 Transfer
 ```
+
+### What's new in v0.1.12
+
+- **Check your apps before updating: transfer destinations must be an absolute path or
+  start with `~`** (your home folder). Any other destination makes the transfer fail
+  with a clear message and nothing is written. This includes Windows paths used on
+  Linux. Before, files could end up in whatever folder DocScan was started from.
+- **AI Mode works with Anthropic again**: it used a retired model and now uses Claude
+  Sonnet 5.5. A reply that is cut off or declined shows an error instead of being
+  proposed as a change.
+- AI Mode proposals show the transfer mode and destination, when they include them,
+  before you accept.
 
 ### What's new in v0.1.11
 
@@ -198,8 +210,8 @@ Download the latest version from [Releases](https://github.com/ferreret/docscan/
 
 | System | File |
 |--------|------|
-| Linux (x86_64) | `docscan-0.1.11-x86_64.AppImage`: make it executable and open it |
-| Windows | `docscan-0.1.11-setup.exe`: installer |
+| Linux (x86_64) | `docscan-0.1.12-x86_64.AppImage`: make it executable and open it |
+| Windows | `docscan-0.1.12-setup.exe`: installer |
 
 `SHA256SUMS.txt` holds the checksums. The application tells you when a new version is
 out and updates itself. The database is created and migrated at startup.
@@ -573,5 +585,5 @@ maintained; its tests skip themselves when their dependencies are missing.
 Developed by **Nicolás Barceló**.
 
 <p align="center">
-  <sub>DocScan Studio v0.1.11</sub>
+  <sub>DocScan Studio v0.1.12</sub>
 </p>

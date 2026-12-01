@@ -8,6 +8,14 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+## [0.1.12] - 2026-12-01
+
+Versión de corrección sobre la 0.1.11: el AI Mode con Anthropic pasa a un modelo
+vigente, y el destino configurado de una transferencia ya no depende de desde dónde
+se arranque DocScan: tiene que ser una ruta absoluta o empezar por `~`. El AI Mode se
+ha probado con una llamada real a Anthropic (una petición sencilla); los cambios de
+destino, solo en Linux.
+
 > **A revisar antes de actualizar**
 > - **Apps con un destino relativo** (`salida/`, `./export`, `$HOME/export`…): su
 >   transferencia **falla** hasta que se indique una ruta absoluta en

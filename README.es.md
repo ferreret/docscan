@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ferreret/docscan/releases/latest"><img src="https://img.shields.io/badge/versión-0.1.11-blue?style=flat-square" alt="Versión"></a>
+  <a href="https://github.com/ferreret/docscan/releases/latest"><img src="https://img.shields.io/badge/versión-0.1.12-blue?style=flat-square" alt="Versión"></a>
   <img src="https://img.shields.io/badge/python-3.14-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/PySide6-6.11-41CD52?style=flat-square&logo=qt&logoColor=white" alt="PySide6">
   <img src="https://img.shields.io/badge/tests-1226_en_verde-brightgreen?style=flat-square" alt="Tests">
@@ -60,6 +60,19 @@ IA generativa para crear y configurar aplicaciones.
 ```
 📥 Escanear / importar → 🔄 Pipeline (imagen · barcode · OCR · scripts) → ✅ Revisar e indexar → 📤 Transferir
 ```
+
+### Novedades de la v0.1.12
+
+- **Revisa tus Apps antes de actualizar: el destino de la transferencia tiene que ser
+  una ruta absoluta o empezar por `~`** (tu carpeta personal). Con cualquier otro, la
+  transferencia falla con un mensaje claro y no escribe nada. También pasa con las rutas
+  de Windows usadas en Linux. Antes, los ficheros podían acabar en la carpeta desde la
+  que se arrancaba DocScan.
+- **El AI Mode vuelve a funcionar con Anthropic**: usaba un modelo retirado y ahora usa
+  Claude Sonnet 5.5. Una respuesta cortada o rechazada muestra un error en lugar de
+  proponerse como cambio.
+- Las propuestas del AI Mode muestran el modo y el destino de la transferencia, si los
+  incluyen, antes de aceptarlas.
 
 ### Novedades de la v0.1.11
 
@@ -199,8 +212,8 @@ Descarga la última versión desde [Releases](https://github.com/ferreret/docsca
 
 | Sistema | Fichero |
 |---------|---------|
-| Linux (x86_64) | `docscan-0.1.11-x86_64.AppImage` — darle permiso de ejecución y abrir |
-| Windows | `docscan-0.1.11-setup.exe` — instalador |
+| Linux (x86_64) | `docscan-0.1.12-x86_64.AppImage` — darle permiso de ejecución y abrir |
+| Windows | `docscan-0.1.12-setup.exe` — instalador |
 
 `SHA256SUMS.txt` lleva las sumas de comprobación. La aplicación avisa cuando hay una
 versión nueva y se actualiza sola. La base de datos se crea y se migra al arrancar.
@@ -570,5 +583,5 @@ mantiene; sus tests se omiten solos si faltan sus dependencias.
 Desarrollado por **Nicolás Barceló**.
 
 <p align="center">
-  <sub>DocScan Studio v0.1.11</sub>
+  <sub>DocScan Studio v0.1.12</sub>
 </p>

@@ -54,8 +54,8 @@ Descarga el instalador de la
 
 | Sistema | Fichero |
 |---------|---------|
-| Linux (x86_64) | `docscan-0.1.11-x86_64.AppImage`: dale permiso de ejecución y ábrelo |
-| Windows | `docscan-0.1.11-setup.exe`: instalador |
+| Linux (x86_64) | `docscan-0.1.12-x86_64.AppImage`: dale permiso de ejecución y ábrelo |
+| Windows | `docscan-0.1.12-setup.exe`: instalador |
 
 Desde el código fuente (Python 3.14 con [uv](https://docs.astral.sh/uv/)):
 
@@ -73,6 +73,13 @@ La base de datos se crea y se migra sola al arrancar.
 [Guía completa de inicio :material-arrow-right:](user-guide/getting-started.md){ .md-button .md-button--primary }
 
 ## :sparkles: Novedades
+
+**v0.1.12**: el AI Mode con Anthropic usa Claude Sonnet 5.5 (el modelo anterior estaba
+retirado), avisa si la respuesta llega cortada o rechazada y muestra el modo y el
+destino de la transferencia cuando la propuesta los incluye. **Revisa tus Apps antes de
+actualizar**: el destino tiene que ser una ruta absoluta o empezar por `~`; con
+cualquier otro, como una ruta de Windows en Linux, la transferencia falla sin escribir
+nada.
 
 **v0.1.11**: «Cancelar escaneo» conserva lo escaneado, las páginas aparecen según
 se escanean con alimentador (Linux) y el escáner USB se reencuentra tras reconectarlo.
@@ -130,5 +137,5 @@ Detalle completo en el
 ---
 
 <p align="center">
-  <sub>DocScan Studio v0.1.11 — © 2026 Nicolás Barceló</sub>
+  <sub>DocScan Studio v0.1.12 — © 2026 Nicolás Barceló</sub>
 </p>
