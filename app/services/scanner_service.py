@@ -14,12 +14,14 @@ import logging
 import platform
 import re
 from abc import ABC, abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+from app.services.image_lib import Dpi, known_dpi, pil_dpi
 
 log = logging.getLogger(__name__)
 
@@ -119,7 +121,15 @@ class DeviceOption:
 
 
 class BaseScanner(ABC):
-    """Interfaz abstracta de escáner."""
+    """Interfaz abstracta de escáner.
+
+    Attributes:
+        page_dpis: DPI reales de cada página de la última captura, en el mismo
+            orden que las imágenes; None si no se conocen. El de una página ya
+            está cuando se entrega a ``on_page``.
+    """
+
+    page_dpis: Sequence[Dpi | None] = ()
 
     @abstractmethod
     def list_sources(self) -> list[str]:
@@ -294,6 +304,15 @@ def _scanimage_error(stderr: str) -> str:
         if line.startswith("scanimage:") and "rounded value" not in line
     ]
     return "; ".join(lines)
+
+
+def _requested_dpi(config: ScanConfig) -> Dpi | None:
+    """DPI que se piden al escáner; el diálogo manda sobre ``config``."""
+    try:
+        dpi = float(config.extra_options.get("resolution", config.resolution))
+    except TypeError, ValueError:
+        return None
+    return (dpi, dpi)
 
 
 class SaneScanner(BaseScanner):
@@ -494,6 +513,8 @@ class SaneScanner(BaseScanner):
                 cmd.extend(["-o", str(out_dir / "p00001.png")])
             log.info("Escaneando: %s", " ".join(cmd))
             images: list[np.ndarray] = []
+            dpis: list[Dpi | None] = []
+            self.page_dpis = dpis
             read: set[str] = set()
 
             def collect() -> None:
@@ -505,6 +526,9 @@ class SaneScanner(BaseScanner):
                     read.add(path.name)
                     for image in self._read_images([path]):
                         images.append(image)
+                        # Los que anota scanimage, que son los del escáner
+                        # (puede redondear los pedidos).
+                        dpis.append(known_dpi(path) or _requested_dpi(config))
                         if on_page is not None:
                             on_page(image)
 
@@ -992,6 +1016,8 @@ class TwainScanner(BaseScanner):
         from PIL import Image
 
         images: list[np.ndarray] = []
+        dpis: list[Dpi | None] = []
+        self.page_dpis = dpis
 
         # HWND nuevo cada vez para evitar mensajes residuales
         self._close_session()
@@ -1062,6 +1088,8 @@ class TwainScanner(BaseScanner):
                 if arr.ndim == 3:
                     arr = cv2.cvtColor(arr, cv2.COLOR_RGB2BGR)
                 images.append(arr)
+                # Los de la imagen: en el diálogo del driver se pueden cambiar
+                dpis.append(pil_dpi(pil_img))
             finally:
                 img_obj.close()
                 if tmp_path:
@@ -1133,6 +1161,7 @@ class WiaScanner(BaseScanner):
         from PIL import Image
         import io
 
+        self.page_dpis = ()
         # Si show_ui, usar CommonDialog con interfaz nativa
         if config.show_ui:
             return self._acquire_with_dialog()
@@ -1166,6 +1195,7 @@ class WiaScanner(BaseScanner):
         transfer = item.Transfer("{B96B3CAE-0728-11D3-9D7B-0000F81EF32E}")  # BMP
         img_data = transfer.FileData.BinaryData
         pil_img = Image.open(io.BytesIO(bytes(img_data)))
+        self.page_dpis = [pil_dpi(pil_img)]
         image = np.array(pil_img)
 
         if len(image.shape) == 3:
@@ -1197,6 +1227,7 @@ class WiaScanner(BaseScanner):
 
         img_data = wia_image.FileData.BinaryData
         pil_img = Image.open(io.BytesIO(bytes(img_data)))
+        self.page_dpis = [pil_dpi(pil_img)]
         image = np.array(pil_img)
 
         if len(image.shape) == 3:

@@ -47,7 +47,7 @@ from app.services.event_config import (
     parse_events,
 )
 from app.services.image_pipeline import ImagePipelineService
-from app.services.import_service import ImportService
+from app.services.import_service import DEFAULT_DPI, ImportService, import_dpis
 from app.services.notification_service import (
     NotificationService,
     parse_notification_config,
@@ -234,11 +234,11 @@ def _persist_processed_image(page_db: Any, page_ctx: Any) -> None:
         return
 
     try:
-        from app.services.image_lib import ImageLib
+        from app.services.image_lib import ImageLib, known_dpi
 
-        original_dpi = ImageLib.get_dpi(page_db.image_path)
-        dpi_val = int(original_dpi[0]) if original_dpi[0] > 0 else None
-        ImageLib.save(page_ctx.image, page_db.image_path, dpi=dpi_val)
+        ImageLib.save(
+            page_ctx.image, page_db.image_path, dpi=known_dpi(page_db.image_path)
+        )
     except Exception as exc:
         log.error(
             "Error guardando la imagen procesada de la página %s: %s",
@@ -305,6 +305,7 @@ def _process_files(
 
         # 2-3. Importar ficheros y crear páginas
         all_images = []
+        all_dpis = []
         for file_path in file_paths:
             if _shutdown.is_set():
                 log.info("Shutdown solicitado, abortando importación")
@@ -314,6 +315,7 @@ def _process_files(
             try:
                 images = import_service.import_file(file_path)
                 all_images.extend(images)
+                all_dpis.extend(import_dpis(file_path, len(images), DEFAULT_DPI))
             except Exception as exc:
                 log.error("Error importando %s: %s", file_path, exc)
 
@@ -327,6 +329,7 @@ def _process_files(
             batch_id,
             all_images,
             app_record.output_format,
+            dpis=all_dpis,
         )
         batch_svc.transition_state(batch_id, "read")
         session.commit()

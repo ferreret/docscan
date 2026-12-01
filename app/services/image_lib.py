@@ -11,6 +11,8 @@ import io
 import logging
 import shutil
 import stat
+import struct
+import zlib
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
@@ -38,28 +40,112 @@ _NON_BILEVEL_FALLBACK = "lzw"
 
 _BILEVEL_VALUES = {0, 255, (0, 0, 0), (255, 255, 255)}
 
+Dpi = tuple[float, float]  # (x, y)
+
 # DPI que se suponen si los de la imagen faltan o no son fiables. Es el valor
 # estándar de escáner, el mismo que usa ``resize_to_dpi``.
 FALLBACK_DPI = 300
 _MIN_PLAUSIBLE_DPI = 50
-# Lo que devuelve ``get_dpi`` si falta el dato
-_MISSING_DPI = 72
+# Valores que se escriben cuando no se conocen (ver ``pil_dpi``)
+_PLACEHOLDER_DPIS = frozenset({72, 96})
 
 
-def source_dpi(path: str | Path) -> tuple[float, float]:
-    """DPI (x, y) con los que calcular el tamaño del papel de una imagen.
+def pil_dpi(img: Image.Image) -> Dpi | None:
+    """DPI de una imagen de Pillow, o None si faltan o no son fiables.
 
-    Son los del fichero si son fiables y, si no, ``FALLBACK_DPI``. No lo son:
+    No lo son:
 
     - Menos de 50: ``cv2.imwrite`` deja los TIFF con resolución 1.
-    - 72: es lo que devuelve ``get_dpi`` si faltan. También puede estar escrito
-      en el fichero: al guardar la imagen que sustituye un script
-      (``replace_image``), DocScan copia en ella el valor de ``get_dpi``.
+    - 72: es lo que devuelve ``get_dpi`` si faltan. Hasta la v0.1.12, DocScan
+      lo dejaba escrito al guardar la imagen que sustituye un script
+      (``replace_image``).
+    - 96: es el valor por defecto de Windows, y el que escribe Pillow en un
+      BMP sin DPI.
     """
-    dpi = ImageLib.get_dpi(path)
-    if all(v >= _MIN_PLAUSIBLE_DPI and round(v) != _MISSING_DPI for v in dpi):
-        return dpi
-    return (FALLBACK_DPI, FALLBACK_DPI)
+    try:
+        dpi_x, dpi_y = (float(value) for value in img.info["dpi"])
+    except KeyError, TypeError, ValueError:
+        return None
+    if all(
+        v >= _MIN_PLAUSIBLE_DPI and round(v) not in _PLACEHOLDER_DPIS
+        for v in (dpi_x, dpi_y)
+    ):
+        return (dpi_x, dpi_y)
+    return None
+
+
+def known_dpi(path: str | Path) -> Dpi | None:
+    """DPI guardados en una imagen, o None si faltan o no son fiables.
+
+    Solo lee la cabecera. Si no se puede, devuelve None.
+    """
+    dpis = tiff_dpis(path, first_only=True)
+    return dpis[0] if dpis else None
+
+
+def tiff_dpis(path: str | Path, *, first_only: bool = False) -> list[Dpi | None]:
+    """DPI de cada página de un TIFF (ver ``pil_dpi``); vacío si no se puede leer."""
+    try:
+        with Image.open(path) as img:
+            dpis = [pil_dpi(img)]
+            frames = 1 if first_only else getattr(img, "n_frames", 1)
+            for frame in range(1, frames):
+                img.info.pop("dpi", None)  # que no herede los de la anterior
+                img.seek(frame)
+                dpis.append(pil_dpi(img))
+            return dpis
+    except Exception as e:  # Pillow lanza de todo; sin DPI se puede seguir
+        log.debug("No se pudieron leer los DPI de %s: %s", path, e)
+        return []
+
+
+def source_dpi(path: str | Path) -> Dpi:
+    """DPI con los que calcular el tamaño del papel de una imagen.
+
+    Son los del fichero si son fiables (ver ``pil_dpi``) y, si no,
+    ``FALLBACK_DPI``.
+    """
+    return known_dpi(path) or (FALLBACK_DPI, FALLBACK_DPI)
+
+
+def write_image(image: np.ndarray, path: Path, dpi: Dpi | None) -> None:
+    """Guarda una imagen como ``cv2.imwrite``, pero con sus DPI si se conocen.
+
+    Se codifica igual y solo se añade el dato. No se usa ``ImageLib.save``: un
+    PNG A4 en color tarda nueve veces más (el Workbench guarda las páginas en
+    el hilo de la interfaz) y estropea las imágenes de 16 bits.
+    """
+    if dpi is None:
+        cv2.imwrite(str(path), image)
+        return
+    dpi_x, dpi_y = round(dpi[0]), round(dpi[1])
+    if path.suffix.lower() in (".tif", ".tiff"):
+        params = [cv2.IMWRITE_TIFF_RESUNIT, 2]  # puntos por pulgada
+        params += [cv2.IMWRITE_TIFF_XDPI, dpi_x, cv2.IMWRITE_TIFF_YDPI, dpi_y]
+        cv2.imwrite(str(path), image, params)
+        return
+    ok, encoded = cv2.imencode(path.suffix, image)
+    if not ok:
+        raise ValueError(f"No se pudo codificar la imagen: {path}")
+    path.write_bytes(_stamp_dpi(encoded.tobytes(), dpi_x, dpi_y))
+
+
+def _stamp_dpi(data: bytes, dpi_x: int, dpi_y: int) -> bytes:
+    """Escribe los DPI en la cabecera de un PNG, JPG o BMP hecho por OpenCV."""
+    per_meter = round(dpi_x / 0.0254), round(dpi_y / 0.0254)
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        # El bloque pHYs va detrás de IHDR, que es siempre el primero (33 bytes
+        # con la firma).
+        body = b"pHYs" + struct.pack(">IIB", *per_meter, 1)
+        chunk = struct.pack(">I", 9) + body + struct.pack(">I", zlib.crc32(body))
+        return data[:33] + chunk + data[33:]
+    if data.startswith(b"\xff\xd8\xff\xe0") and data[6:11] == b"JFIF\0":
+        # Unidad (1 = puntos por pulgada) y densidad de la cabecera JFIF
+        return data[:13] + struct.pack(">BHH", 1, dpi_x, dpi_y) + data[18:]
+    if data.startswith(b"BM"):
+        # biXPelsPerMeter y biYPelsPerMeter
+        return data[:38] + struct.pack("<ii", *per_meter) + data[46:]
+    return data
 
 
 def _is_bilevel(pil_img: Image.Image) -> bool:
@@ -103,7 +189,7 @@ def add_pdf_page(
     doc: pymupdf.Document,
     image: np.ndarray,
     *,
-    dpi: float | tuple[float, float],
+    dpi: float | Dpi,
     quality: int,
 ) -> None:
     """Añade al final de ``doc`` una página con la imagen.
@@ -210,7 +296,7 @@ def write_pdf(
     images: Iterable[np.ndarray],
     path: Path,
     *,
-    dpi: float | tuple[float, float],
+    dpi: float | Dpi,
     quality: int,
     append: bool = False,
     convert: Callable[[Path, Path], None] | None = None,
@@ -346,7 +432,7 @@ class ImageLib:
         quality: int = 95,
         compression: str = "lzw",
         png_level: int = 6,
-        dpi: int | None = None,
+        dpi: float | Dpi | None = None,
     ) -> Path:
         """Guarda imagen. Formato inferido por extensión.
 
@@ -360,8 +446,9 @@ class ImageLib:
             quality: Calidad JPEG (1-100), también dentro del PDF.
             compression: Compresión TIFF (none, lzw, zip, group4).
             png_level: Nivel de compresión PNG (0-9).
-            dpi: Resolución en DPI (se escribe en metadatos). En un PDF da el
-                tamaño de la página; si falta, se suponen 300.
+            dpi: Resolución en DPI, o la de cada eje (x, y). Se escribe en
+                metadatos. En un PDF da el tamaño de la página; si falta, se
+                suponen 300.
 
         Returns:
             La ruta del fichero guardado.
@@ -378,7 +465,7 @@ class ImageLib:
 
         save_kwargs: dict = {}
         if dpi:
-            save_kwargs["dpi"] = (dpi, dpi)
+            save_kwargs["dpi"] = dpi if isinstance(dpi, tuple) else (dpi, dpi)
 
         if suffix in (".jpg", ".jpeg"):
             save_kwargs["quality"] = quality

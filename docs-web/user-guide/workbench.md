@@ -18,7 +18,7 @@ El Workbench se compone de cinco áreas:
    Verificación / OCR / Log (ver más abajo)
 5. **Barra de estado** — Mensajes, contadores del lote (páginas, con barcode,
    separadores y a revisión), tamaño de la página del visor y sus DPI si la
-   imagen los guarda (`1240×1754 — 300 DPI`) y una barra de progreso fina mientras corre el pipeline.
+   imagen los guarda y son fiables (`1240×1754 — 300 DPI`) y una barra de progreso fina mientras corre el pipeline.
    Al terminar dice `Procesado N/M`, con los errores si los hubo.
 
 ## Panel derecho
